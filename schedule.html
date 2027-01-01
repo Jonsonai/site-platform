@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#23262b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>口述排時程</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#16181b);--card:light-dark(#fff,#202328);--ink:light-dark(#1d2024,#eceae6);
+--mut:light-dark(#62666d,#9aa0a8);--line:light-dark(#d6d3cd,#34383e);--steel:#23262b;--yel:#ffc21a;--yel2:light-dark(#fff4cf,#3a3220);--red:#d64027;--blu:#2b6cb0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+header{background:var(--steel);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;border-bottom:4px solid var(--yel);position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1}
+header a{color:var(--yel);text-decoration:none;font-size:14px}
+main{max-width:1500px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card h2 small{font-weight:400;color:var(--mut);font-size:13px}
+textarea{width:100%;min-height:130px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button,select,input{font:inherit;font-size:15px}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:42px;cursor:pointer}
+button.pri{background:var(--yel);border-color:#d9a200;color:#1d2024;font-weight:700}
+button.mic{background:var(--steel);color:#fff;border-color:var(--steel);font-weight:700}
+button.mic.on{background:var(--red);border-color:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.hint{color:var(--mut);font-size:13px}
+.warn{color:var(--red);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:4px 5px;text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap}
+td input{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.crit td:first-child{border-left:4px solid var(--red)}
+.tw{overflow-x:auto}
+.chart{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff;-webkit-overflow-scrolling:touch}
+.chart svg{display:block}
+.sum{font-size:14px;margin:6px 0}
+.sum b{color:var(--red)}
+label.ck{display:flex;gap:4px;align-items:center;font-size:14px}
+.tabs{display:flex;gap:6px}
+.tabs button.on{background:var(--steel);color:#fff}
+.printhead{display:none}
+@media (max-width:700px){.hide-s{display:none}}
+@media print{
+ @page{size:A3 landscape;margin:10mm}
+ body{background:#fff;color:#000}
+ header,.noprint,.row,.hint,#tblCard{display:none!important}
+ main{max-width:none;padding:0}
+ .card{border:0;padding:0;margin:0 0 6mm;background:#fff}
+ .chart{border:0;overflow:visible}
+ .chart svg{width:100%!important;height:auto!important}
+ .printhead{display:none}
+ .pg{break-after:page}
+ .only-adm #ganttCard,.only-gantt #admCard{display:none}
+}
+</style>
+</head>
+<body>
+<header><h1>口述排時程</h1><a href="index.html" id="back">回工地平台</a></header>
+<main>
+<section class="card noprint">
+ <h2>1. 說出工項、工期與順序 <small>按麥克風口述，或直接打字</small></h2>
+ <textarea id="txt" placeholder="例如：假設工程5天。整地放樣3天。開挖10天。開挖完成後基礎鋼筋8天，同時做基礎模板6天。基礎鋼筋和基礎模板完成後，基礎混凝土澆置2天。"></textarea>
+ <div class="row">
+  <button class="mic" id="mic">🎤 開始口述</button>
+  <button class="pri" id="parse">整理成時程</button>
+  <button id="append">追加到現有時程</button>
+  <button id="ex">放入範例</button>
+  <button id="clr">清空文字</button>
+ </div>
+ <div class="hint" id="micHint"></div>
+ <details class="hint" style="margin-top:6px"><summary>怎麼說比較好辨識？</summary>
+  一句講一個工項，用「。」或停頓分開。工期講「X天／X週／X個月」（週=7天、月=30天）。<br>
+  沒講順序時，預設接在上一項之後。<br>
+  指定前置：「<b>開挖完成後</b>，基礎鋼筋8天」「排水溝5天，<b>接在放樣後面</b>」「<b>A和B都完成後</b>，C 3天」。<br>
+  平行作業：「<b>同時</b>做基礎模板6天」（與上一項同時開始）、「機電配管20天，<b>跟地上結構同時</b>」。<br>
+  一開始就能做：「<b>一開始</b>就做臨時水電5天」。也可用「第3項完成後」指定編號。
+ </details>
+ <div class="warn" id="msg"></div>
+</section>
+
+<section class="card" id="tblCard">
+ <h2>2. 工項表 <small>可直接修改；前置填編號，多個用逗號分開</small></h2>
+ <div class="row" style="margin-top:0">
+  <label class="ck">開工日 <input type="date" id="start"></label>
+  <label class="ck">計算方式
+   <select id="cal"><option value="0">日曆天（每天都算）</option><option value="1">工作天（週日不算）</option><option value="2">工作天（週六日不算）</option></select></label>
+  <label class="ck">標題 <input id="title" placeholder="工程名稱" style="width:14em"></label>
+ </div>
+ <div class="tw" style="margin-top:8px"><table id="tbl"></table></div>
+ <div class="row"><button id="addRow">＋ 新增一列</button><button id="sortRow">依開始時間重排編號</button><button id="exportCsv">匯出 CSV</button><button id="saveJson">備份 JSON</button><button id="loadJson">讀取 JSON</button><input type="file" id="fileJson" accept=".json" hidden></div>
+ <div class="sum" id="sum"></div>
+</section>
+
+<section class="card pg" id="admCard">
+ <div class="printhead" id="ph1"></div>
+ <h2 class="noprint">3. 時間比例箭線網圖 <small>紅色粗線＝要徑；波浪線＝浮時；虛線＝虛工作</small></h2>
+ <div class="row noprint" style="margin-top:0"><label class="ck">比例 <input type="range" id="zoom" min="3" max="60" value="14"></label><button id="fit">符合畫面寬度</button>
+  <button class="pri" id="printAll">列印／存 PDF（兩張圖）</button><button id="printAdm">只印網圖</button><button id="printGantt">只印桿狀圖</button><button id="svgAdm">下載網圖 SVG</button></div>
+ <div class="chart" id="adm"></div>
+</section>
+
+<section class="card" id="ganttCard">
+ <div class="printhead" id="ph2"></div>
+ <h2 class="noprint">4. 桿狀圖（甘特圖） <small>紅色＝要徑；細線＝總浮時</small></h2>
+ <div class="row noprint" style="margin-top:0"><button id="svgGantt">下載桿狀圖 SVG</button></div>
+ <div class="chart" id="gantt"></div>
+</section>
+<p class="hint noprint">資料只存在這台裝置的瀏覽器裡（離線可用）。語音辨識由瀏覽器或手機鍵盤提供，多數需要網路；沒網路時可改用打字。</p>
+</main>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='sched-v1';
+let S=load()||{tasks:[],start:new Date().toISOString().slice(0,10),cal:'0',title:'',txt:'',zoom:14};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+
+const EXAMPLE=`假設工程及臨時水電5天。
+整地放樣3天。
+開挖10天。
+開挖完成後，基礎鋼筋8天，同時做基礎模板6天。
+基礎鋼筋和基礎模板完成後，基礎混凝土澆置2天。
+養護7天。
+一樓結構20天。
+二樓結構18天。
+屋頂結構15天。
+水電預埋配管30天，跟一樓結構同時。
+屋頂結構完成後，外牆裝修25天。
+屋頂結構完成後，室內隔間15天。
+室內隔間和水電預埋配管完成後，室內裝修30天。
+外牆裝修和室內裝修完成後，清潔驗收5天。`;
+
+/* ========= 口述文字解析 ========= */
+const CN={'零':0,'〇':0,'一':1,'二':2,'兩':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+function cn2num(s){if(!s)return NaN;if(/^\d/.test(s))return parseFloat(s);let t=0,c=0;for(const ch of s){if(ch in CN)c=CN[ch];else if(ch==='十'){t+=(c||1)*10;c=0}else if(ch==='百'){t+=(c||1)*100;c=0}}return t+c}
+const DUR=/(\d+(?:\.\d+)?|[零〇一二兩两三四五六七八九十百]+)?\s*個?\s*(半)?\s*個?\s*(工作天|日曆天|天|日|週|周|星期|禮拜|月)/g;
+function findDur(f){let m,last=null;DUR.lastIndex=0;while((m=DUR.exec(f))){if(!m[1]&&!m[2])continue;last={i:m.index,len:m[0].length,m}}
+ if(!last)return null;const m2=last.m;let n=m2[1]?cn2num(m2[1]):0;if(m2[2])n+=.5;const u=m2[3];const k=/週|周|星期|禮拜/.test(u)?7:u==='月'?30:1;
+ return{i:last.i,len:last.len,d:Math.round(n*k)}}
+const PRE=['然後','接著','接下來','再來','最後','另外','還有','並且','也要','也','再','就','先','同步','做','進行','施作','開始','要','需要','預計','大約','大概','約','共','花','工期','是'];
+const SUF=['左右','的時間','工期','需要','要','約','大概','共','花','大約','時間','就好','即可','完成','施工期','，',','];
+function clean(s){s=s.replace(/[\s「」"'：:]+/g,'').replace(/^第[\d一二兩三四五六七八九十百]+(項|個|列)/,'').replace(/^[，,、]+|[，,、]+$/g,'');let ch=true;while(ch&&s){ch=false;for(const p of PRE)if(s.startsWith(p)&&s.length>p.length){s=s.slice(p.length);ch=true}for(const p of SUF)if(s.endsWith(p)&&s.length>p.length){s=s.slice(0,-p.length);ch=true}s=s.replace(/^[，,、]+|[，,、]+$/g,'')}return s}
+function sim(p,n){p=clean(p);if(!p||!n)return 0;if(p===n)return 1000;if(n.includes(p))return 500+p.length;if(p.includes(n))return 400+n.length;
+ const a=new Set(p),b=new Set(n);let c=0;a.forEach(x=>{if(b.has(x))c++});const r=c/Math.max(a.size,b.size);return r>=.5?r*100:0}
+function matchTask(p,list){p=p.trim();const m=p.match(/第\s*(\d+|[一二兩三四五六七八九十百]+)\s*(項|個|列)?/);if(m){const id=cn2num(m[1]);const t=list.find(x=>x.id===id);if(t)return t}
+ if(/^(上一項|前一項|上一個|前一個|前面|上面)$/.test(clean(p)))return list[list.length-1];
+ let best=null,bs=0;for(const t of list){const s=sim(p,t.name);if(s>=bs&&s>0){bs=s;best=t}}return best}
+function splitPreds(p){return p.split(/以及|還有|加上|和|及|與|跟|、|,|，|\//).map(x=>x.replace(/^(都|全部|等)|(都|全部|等)$/g,'')).filter(x=>x.trim())}
+function cutByDur(f){const cuts=[];let m;DUR.lastIndex=0;while((m=DUR.exec(f))){if(m[1]||m[2])cuts.push(m.index+m[0].length)}
+ if(cuts.length<2)return[f];const out=[];let a=0;cuts.forEach((c,i)=>{if(i===cuts.length-1)c=f.length;out.push(f.slice(a,c));a=c});
+ for(let i=1;i<out.length;i++){const m=out[i].match(/^\s*((?:跟|和|與|同)\S*?(?:同時|同步|一起)(?:進行|開始|做)?|(?:接在|接續|跟在)\S*?(?:後面|之後))/);if(m){out[i-1]+='，'+m[1];out[i]=out[i].slice(m[0].length)}}
+ return out}
+function fragments(text){
+ const raw=text.replace(/然後|接著|再來|接下來/g,'。$&').split(/[。；;！!？?\n]+/).flatMap(s=>s.split(/[，,]/)).flatMap(cutByDur).map(s=>s.trim()).filter(Boolean);
+ const out=[];const pend=[];
+ raw.forEach((f,i)=>{const hasD=!!findDur(f);
+  if(hasD){out.push([...pend,f].join('，'));pend.length=0;return}
+  const trailing=/^(接在|接續|緊接|跟在|跟著|並且|且|和|與|跟|同時|同步|一起)/.test(f)||/(後面|同時進行|同時|同步進行|一起做)$/.test(f);
+  if(trailing&&out.length&&!pend.length)out[out.length-1]+='，'+f;else pend.push(f)});
+ if(pend.length){if(out.length)out[out.length-1]+='，'+pend.join('，');else out.push(pend.join('，'))}
+ return out}
+function parseText(text,existing){
+ const tasks=existing?existing.map(t=>({...t,preds:[...t.preds]})):[];const notes=[];
+ let nextId=tasks.reduce((a,t)=>Math.max(a,t.id),0)+1;
+ for(let f of fragments(text)){
+  const t={id:nextId,name:'',dur:1,preds:[]};let mode='seq';const prev=tasks[tasks.length-1];
+  const d=findDur(f);if(d){t.dur=d.d;f=f.slice(0,d.i)+'，'+f.slice(d.i+d.len)}else notes.push(`「${f}」沒聽到工期，先設 1 天`);
+  f=f.replace(/^[，,\s]*(最後|然後|接著|接下來|再來)/,'');
+  let m;
+  if((m=f.match(/(一開始|開工就|開工時|最先|最早|開工當天|從頭)/))){mode='none';f=f.replace(m[0],'')}
+  if(mode==='seq'&&(m=f.match(/(?:接在|接續|緊接|跟在|等)(.+?)(?:完成|做完|結束|完工)?(?:之後|以後|後面|後)/))){const ps=splitPreds(m[1]).map(p=>matchTask(p,tasks)).filter(Boolean);if(ps.length){t.preds=ps.map(x=>x.id);mode='set';f=f.replace(m[0],'')}}
+  if(mode==='seq'&&(m=f.match(/^[，,\s]*(?:在|等|待)?(.+?)(?:都|全部)?(?:施作完成|完成|做完|結束|完工|好了)?(?:之後|以後|後面|後)/))){const parts=splitPreds(m[1]);const ps=parts.map(p=>matchTask(p,tasks));
+   if(ps.some(Boolean)){t.preds=[...new Set(ps.filter(Boolean).map(x=>x.id))];mode='set';f=f.replace(m[0],'');parts.forEach((p,i)=>{if(!ps[i])notes.push(`找不到前置工項「${p}」`)})}}
+  if(mode==='seq'&&(m=f.match(/(?:跟|和|與|同)(.+?)(?:一起|同時|同步)(?:進行|開始|做)?/))){const r=matchTask(m[1],tasks);if(r){t.preds=[...r.preds];mode='set';f=f.replace(m[0],'')}}
+  if(mode==='seq'&&(m=f.match(/同時(?:進行|開始)?|同步(?:進行)?|一起做/))){t.preds=prev?[...prev.preds]:[];mode='set';f=f.replace(m[0],'')}
+  if(mode==='seq'&&prev)t.preds=[prev.id];
+  t.name=clean(f)||('工項'+t.id);tasks.push(t);nextId++}
+ return{tasks,notes}}
+
+/* ========= 要徑法 CPM ========= */
+function cpm(tasks){
+ const byId=new Map(tasks.map(t=>[t.id,t]));const errs=[];
+ tasks.forEach(t=>{t.preds=t.preds.filter(p=>{if(byId.has(p)&&p!==t.id)return true;errs.push(`第 ${t.id} 項的前置 ${p} 不存在，已忽略`);return false});t.succ=[]});
+ tasks.forEach(t=>t.preds.forEach(p=>byId.get(p).succ.push(t.id)));
+ const indeg=new Map(tasks.map(t=>[t.id,t.preds.length]));const order=[];const q=tasks.filter(t=>!t.preds.length).map(t=>t.id);
+ while(q.length){const id=q.shift();order.push(id);byId.get(id).succ.forEach(s=>{indeg.set(s,indeg.get(s)-1);if(!indeg.get(s))q.push(s)})}
+ if(order.length<tasks.length){return{err:'前置關係有循環（例如 A 接 B、B 又接 A），請檢查工項表：'+tasks.filter(t=>!order.includes(t.id)).map(t=>t.id).join('、')}}
+ order.forEach(id=>{const t=byId.get(id);t.ES=t.preds.length?Math.max(...t.preds.map(p=>byId.get(p).EF)):0;t.EF=t.ES+t.dur});
+ const T=Math.max(0,...tasks.map(t=>t.EF));
+ [...order].reverse().forEach(id=>{const t=byId.get(id);t.LF=t.succ.length?Math.min(...t.succ.map(s=>byId.get(s).LS)):T;t.LS=t.LF-t.dur});
+ tasks.forEach(t=>{t.TF=t.LS-t.ES;t.FF=(t.succ.length?Math.min(...t.succ.map(s=>byId.get(s).ES)):T)-t.EF;t.crit=t.TF===0});
+ return{T,byId,order,errs}}
+
+/* ========= 日期 ========= */
+function dayDate(i){const d=new Date((S.start||new Date().toISOString().slice(0,10))+'T00:00:00');const skip=S.cal;
+ const off=x=>(skip==='1'&&x.getDay()===0)||(skip==='2'&&(x.getDay()===0||x.getDay()===6));
+ while(off(d))d.setDate(d.getDate()+1);let n=0;while(n<i){d.setDate(d.getDate()+1);if(!off(d))n++}return d}
+const fmtD=d=>`${d.getFullYear()-1911}/${d.getMonth()+1}/${d.getDate()}`;
+const fmtMD=d=>`${d.getMonth()+1}/${d.getDate()}`;
+const startDate=t=>fmtD(dayDate(t.ES));
+const endDate=t=>fmtD(dayDate(Math.max(t.ES,t.EF-1)));
+
+/* ========= 箭線網圖（ADM）建構 ========= */
+function buildADM(tasks,T){
+ const nodes=new Map();const node=(k,t)=>{if(!nodes.has(k))nodes.set(k,{k,t,in:[],dIn:[],out:[],dOut:[],lane:null});return nodes.get(k)};
+ const key=ps=>[...ps].sort((a,b)=>a-b).join(',');
+ const byId=new Map(tasks.map(t=>[t.id,t]));
+ node('S',0);
+ const sets=new Map();tasks.forEach(t=>{if(t.preds.length){const k=key(t.preds);sets.set(k,t.preds)}});
+ sets.forEach((ps,k)=>node('E'+k,Math.max(...ps.map(p=>byId.get(p).EF))));
+ node('F',T);
+ const dummies=[];
+ tasks.forEach(t=>{t.u=t.preds.length?'E'+key(t.preds):'S'});
+ tasks.forEach(t=>{
+  const mine=[...sets.keys()].filter(k=>sets.get(k).includes(t.id));
+  if(!t.succ.length)t.v='F';
+  else if(mine.length===1)t.v='E'+mine[0];
+  else{const single=mine.find(k=>k===String(t.id));t.v=single?'E'+single:'A'+t.id;node(t.v,t.EF);mine.forEach(k=>{if('E'+k!==t.v)dummies.push([t.v,'E'+k])})}});
+ // 同起點同終點的平行箭線 → 另設終點＋虛工作
+ const grp=new Map();tasks.forEach(t=>{const g=t.u+'>'+t.v;if(!grp.has(g))grp.set(g,[]);grp.get(g).push(t)});
+ grp.forEach(list=>{if(list.length<2)return;list.sort((a,b)=>(b.crit-a.crit)||(b.EF-a.EF));list.slice(1).forEach(t=>{const v=t.v;t.v='A'+t.id;node(t.v,t.EF);dummies.push([t.v,v])})});
+ tasks.forEach(t=>{nodes.get(t.u).out.push(t);nodes.get(t.v).in.push(t)});
+ const dl=[];const seen=new Set();dummies.forEach(([a,b])=>{const k=a+'>'+b;if(seen.has(k))return;seen.add(k);const d={a:nodes.get(a),b:nodes.get(b)};d.crit=d.a.t===d.b.t&&false;dl.push(d);d.a.dOut.push(d);d.b.dIn.push(d)});
+ // 刪除沒有連線的節點
+ for(const [k,n] of nodes)if(!n.in.length&&!n.out.length&&!n.dIn.length&&!n.dOut.length&&k!=='S')nodes.delete(k);
+ // 車道配置
+ const occ=new Map();const used=new Set();
+ const free=(L,a,b)=>!(occ.get(L)||[]).some(([s,e])=>a<e&&s<b&&!(a===b&&(a===s||a===e)));
+ const take=(L,a,b)=>{if(!occ.has(L))occ.set(L,[]);occ.get(L).push([a,b])};
+ const spiral=function*(L0){yield L0;for(let i=1;i<200;i++){yield L0+i;yield L0-i}};
+ function laneOf(n){if(n.lane!==null)return n.lane;if(n.k==='S'){n.lane=0;used.add(n.t+'@0');return 0}
+  const c=[];n.in.forEach(t=>{if(t.lane!=null)c.push({l:t.lane,ef:t.EF,cr:t.crit})});n.dIn.forEach(d=>{const l=laneOf(d.a);if(l!=null)c.push({l,ef:d.a.t,cr:isCritNode(d.a)})});
+  if(!c.length)return null;c.sort((a,b)=>(b.cr-a.cr)||(b.ef-a.ef));
+  for(const L of spiral(c[0].l)){if(!used.has(n.t+'@'+L)){n.lane=L;used.add(n.t+'@'+L);return L}}}
+ const critNodes=new Set();tasks.forEach(t=>{if(t.crit){critNodes.add(t.u);critNodes.add(t.v)}});
+ function isCritNode(n){return critNodes.has(n.k)}
+ const place=t=>{const u=nodes.get(t.u);const Lu=laneOf(u)??0;const a=u.t,b=nodes.get(t.v).t;
+  for(const L of spiral(Lu)){if(free(L,a,b)){t.lane=L;take(L,a,b);break}}};
+ const srt=(x,y)=>(x.ES-y.ES)||(x.EF-y.EF)||(y.dur-x.dur);
+ tasks.filter(t=>t.crit).sort(srt).forEach(place);
+ tasks.filter(t=>!t.crit).sort(srt).forEach(place);
+ nodes.forEach(n=>laneOf(n));
+ // 節點編號
+ const nl=[...nodes.values()].sort((a,b)=>(a.t-b.t)||(a.lane-b.lane));nl.forEach((n,i)=>n.no=(i+1)*10);
+ return{nodes,dummies:dl,tasks}}
+
+/* ========= 繪圖 ========= */
+function wrapText(s,w){const per=Math.max(3,Math.floor(w/12));const out=[];for(let i=0;i<s.length;i+=per)out.push(s.slice(i,i+per));if(out.length>3){out.length=3;out[2]=out[2].slice(0,-1)+'…'}return out}
+function axisSVG(T,X,x0,y0,W,H){
+ let g='';const step=T<=40?1:T<=120?5:T<=400?10:30;
+ for(let d=0;d<=T;d++){const x=x0+d*X;const major=d%step===0;
+  if(major)g+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+H}" stroke="#e3e3e3"/>`;
+  g+=`<line x1="${x}" y1="${y0-6}" x2="${x}" y2="${y0-(major?14:9)}" stroke="#999"/>`;
+  if(major&&d<T)g+=`<text x="${x+2}" y="${y0-17}" font-size="10" fill="#555">${d}</text>`}
+ // 月份帶
+ let pm=-1,px=x0;for(let d=0;d<=T;d++){const dt=dayDate(d);const m=dt.getFullYear()*12+dt.getMonth();if(m!==pm||d===T){if(pm>=0){const w=x0+d*X-px;g+=`<rect x="${px}" y="${y0-48}" width="${w}" height="16" fill="${(pm%2)?'#f4f4f4':'#fff'}" stroke="#ccc"/>`;if(w>30)g+=`<text x="${px+w/2}" y="${y0-36}" font-size="11" text-anchor="middle" fill="#333">${Math.floor(pm/12)-1911}年${pm%12+1}月</text>`}pm=m;px=x0+d*X}}
+ g+=`<text x="${x0-6}" y="${y0-36}" font-size="10" text-anchor="end" fill="#555">月份</text><text x="${x0-6}" y="${y0-17}" font-size="10" text-anchor="end" fill="#555">工期(天)</text>`;
+ g+=`<line x1="${x0}" y1="${y0}" x2="${x0+T*X}" y2="${y0}" stroke="#999"/>`;
+ return g}
+function drawADM(res,T){
+ const X=+S.zoom,LH=74,x0=70,R=10;const {nodes,dummies,tasks}=res;
+ const lanes=[...nodes.values()].map(n=>n.lane).concat(tasks.map(t=>t.lane));const lmin=Math.min(...lanes),lmax=Math.max(...lanes);
+ const top=110;const y=L=>top+(L-lmin)*LH+46;const W=x0+T*X+90;const H=y(lmax)+60;const x=t=>x0+t*X;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Microsoft JhengHei,PingFang TC,Noto Sans TC,sans-serif"><rect width="100%" height="100%" fill="#fff"/>`;
+ s+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="#d64027"/></marker></defs>`;
+ s+=`<text x="${x0}" y="22" font-size="16" font-weight="700" fill="#111">${esc(S.title||'工程')}　時間比例箭線網圖</text><text x="${x0}" y="40" font-size="11" fill="#555">開工 ${fmtD(dayDate(0))}　總工期 ${T} ${S.cal==='0'?'日曆天':'工作天'}　完工 ${T?fmtD(dayDate(T-1)):''}</text>`;
+ s+=axisSVG(T,X,x0,top,W,H-top-20);
+ const wave=(xa,xb,yy,c)=>{if(xb-xa<2)return'';let d=`M${xa},${yy}`;const n=Math.max(1,Math.round((xb-xa)/8));const w=(xb-xa)/n;for(let i=0;i<n;i++)d+=` q${w/4},${i%2?4:-4} ${w/2},0 t${w/2},0`;return`<path d="${d}" fill="none" stroke="${c}" stroke-width="1"/>`};
+ // 虛工作
+ dummies.forEach(d=>{const xa=x(d.a.t),ya=y(d.a.lane),xb=x(d.b.t),yb=y(d.b.lane);let p=`M${xa+(xb>xa?R:0)},${ya}`;
+  if(xb>xa){p+=` L${xb},${ya}`;p+=yb!==ya?` L${xb},${yb+(yb>ya?-R:R)}`:''}else p=`M${xa},${ya+(yb>ya?R:-R)} L${xb},${yb+(yb>ya?-R:R)}`;
+  if(xb>xa&&yb===ya)p=`M${xa+R},${ya} L${xb-R},${yb}`;
+  s+=`<path d="${p}" fill="none" stroke="#666" stroke-dasharray="4 3" marker-end="url(#ah)"/>`});
+ // 作業
+ const lastR={};[...tasks].sort((a,b)=>a.ES-b.ES).forEach(t=>{const u=nodes.get(t.u),v=nodes.get(t.v);const xu=x(u.t),yu=y(u.lane),yl=y(t.lane),xe=x(t.EF),xv=x(v.t),yv=y(v.lane);
+  const c=t.crit?'#d64027':'#222',sw=t.crit?2.6:1.4,mk=t.crit?'ahr':'ah';
+  if(yl!==yu)s+=`<line x1="${xu}" y1="${yu+(yl>yu?R:-R)}" x2="${xu}" y2="${yl}" stroke="${c}" stroke-width="${sw}"/>`;
+  const xs=yl===yu?xu+R:xu;const endOnLane=yl===yv;
+  const solidEnd=(endOnLane&&xe>=xv)?xv-R:xe;
+  s+=`<line x1="${xs}" y1="${yl}" x2="${Math.max(xs,solidEnd)}" y2="${yl}" stroke="${c}" stroke-width="${sw}" ${(endOnLane&&xe>=xv)?`marker-end="url(#${mk})"`:''}/>`;
+  if(xv>xe){const we=endOnLane?xv-R:xv;s+=wave(xe,we,yl,'#2b6cb0');if(endOnLane)s+=`<line x1="${we-1}" y1="${yl}" x2="${we}" y2="${yl}" stroke="#2b6cb0" marker-end="url(#ah)"/>`}
+  if(!endOnLane)s+=`<line x1="${xv}" y1="${yl}" x2="${xv}" y2="${yv+(yv>yl?-R:R)}" stroke="${c}" stroke-width="${sw}" marker-end="url(#${mk})"/>`;
+  const w=Math.max(56,xe-xs);const cx=(xs+xe)/2;const lines=wrapText(t.name,w);
+  const lw=Math.max(...lines.map(l=>l.length))*11.5;const k=t.lane;const below=(lastR[k]??-1e9)>cx-lw/2;if(!below)lastR[k]=cx+lw/2;
+  lines.forEach((ln,i)=>{s+=`<text x="${cx}" y="${below?yl+28+i*13:yl-6-(lines.length-1-i)*13}" font-size="11" text-anchor="middle" fill="${t.crit?'#b3321b':'#111'}">${esc(ln)}</text>`});
+  s+=`<text x="${cx}" y="${yl+14}" font-size="11" text-anchor="middle" fill="${t.crit?'#b3321b':'#444'}" font-weight="700">${t.dur}</text>`});
+ // 節點
+ nodes.forEach(n=>{const cr=[...n.in,...n.out].some(t=>t.crit)||n.k==='S'||n.k==='F';s+=`<circle cx="${x(n.t)}" cy="${y(n.lane)}" r="${R}" fill="#fff" stroke="${cr?'#d64027':'#222'}" stroke-width="${cr?2:1.2}"/><text x="${x(n.t)}" y="${y(n.lane)+3.5}" font-size="${n.no>=100?8:9}" text-anchor="middle" fill="#111">${n.no}</text>`});
+ // 圖例
+ const ly=H-18;s+=`<g font-size="11" fill="#333"><line x1="${x0}" y1="${ly}" x2="${x0+30}" y2="${ly}" stroke="#d64027" stroke-width="2.6"/><text x="${x0+36}" y="${ly+4}">要徑</text><line x1="${x0+80}" y1="${ly}" x2="${x0+110}" y2="${ly}" stroke="#222" stroke-width="1.4"/><text x="${x0+116}" y="${ly+4}">一般作業</text>${wave(x0+180,x0+210,ly,'#2b6cb0')}<text x="${x0+216}" y="${ly+4}">自由浮時</text><line x1="${x0+280}" y1="${ly}" x2="${x0+310}" y2="${ly}" stroke="#666" stroke-dasharray="4 3"/><text x="${x0+316}" y="${ly+4}">虛工作</text></g>`;
+ return s+'</svg>'}
+function drawGantt(tasks,T){
+ const X=+S.zoom,RH=24,nameW=230,x0=nameW+130,top=80;const W=x0+T*X+40;const list=[...tasks].sort((a,b)=>(a.ES-b.ES)||(a.id-b.id));const H=top+list.length*RH+40;const x=t=>x0+t*X;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Microsoft JhengHei,PingFang TC,Noto Sans TC,sans-serif"><rect width="100%" height="100%" fill="#fff"/>`;
+ s+=`<text x="10" y="22" font-size="16" font-weight="700" fill="#111">${esc(S.title||'工程')}　桿狀圖</text><text x="10" y="40" font-size="11" fill="#555">開工 ${fmtD(dayDate(0))}　總工期 ${T} ${S.cal==='0'?'日曆天':'工作天'}</text>`;
+ s+=axisSVG(T,X,x0,top,W,list.length*RH);
+ s+=`<text x="10" y="${top-4}" font-size="11" fill="#555">編號　工項</text><text x="${nameW+6}" y="${top-4}" font-size="11" fill="#555">工期　開始～完成</text>`;
+ list.forEach((t,i)=>{const yy=top+i*RH;if(i%2)s+=`<rect x="0" y="${yy}" width="${W}" height="${RH}" fill="#f7f7f7" opacity=".7"/>`;
+  const c=t.crit?'#d64027':'#3b4048';
+  s+=`<text x="10" y="${yy+16}" font-size="12" fill="${t.crit?'#b3321b':'#111'}">${t.id}　${esc(t.name.length>15?t.name.slice(0,15)+'…':t.name)}</text>`;
+  s+=`<text x="${nameW+6}" y="${yy+16}" font-size="11" fill="#333">${t.dur}天　${fmtMD(dayDate(t.ES))}～${fmtMD(dayDate(Math.max(t.ES,t.EF-1)))}</text>`;
+  s+=`<rect x="${x(t.ES)}" y="${yy+5}" width="${Math.max(2,t.dur*X)}" height="${RH-10}" rx="2" fill="${c}"/>`;
+  if(t.TF>0)s+=`<line x1="${x(t.EF)}" y1="${yy+RH/2}" x2="${x(t.LF)}" y2="${yy+RH/2}" stroke="#2b6cb0" stroke-width="1.2"/><line x1="${x(t.LF)}" y1="${yy+6}" x2="${x(t.LF)}" y2="${yy+RH-6}" stroke="#2b6cb0"/>`;
+  if(t.dur*X>28)s+=`<text x="${x(t.ES)+t.dur*X/2}" y="${yy+16}" font-size="10" text-anchor="middle" fill="#fff">${t.dur}</text>`});
+ s+=`<line x1="${x0}" y1="${top}" x2="${x0}" y2="${top+list.length*RH}" stroke="#999"/>`;
+ return s+'</svg>'}
+
+/* ========= 介面 ========= */
+function renderTable(){
+ const r=S._cpm||{};
+ let h=`<tr><th>#</th><th style="min-width:9em">工項名稱</th><th>工期</th><th>前置</th><th class="hide-s">開始</th><th class="hide-s">完成</th><th class="hide-s">總浮時</th><th></th></tr>`;
+ S.tasks.forEach((t,i)=>{h+=`<tr class="${t.crit?'crit':''}"><td class="n">${t.id}</td><td><input data-i="${i}" data-k="name" value="${esc(t.name)}"></td><td><input data-i="${i}" data-k="dur" type="number" min="0" inputmode="numeric" value="${t.dur}" style="width:4.5em"></td><td><input data-i="${i}" data-k="preds" value="${t.preds.join(',')}" inputmode="numeric" style="width:6em"></td>
+  <td class="n hide-s">${t.ES!=null&&!r.err?startDate(t):''}</td><td class="n hide-s">${t.EF!=null&&!r.err?endDate(t):''}</td><td class="n hide-s">${t.TF!=null&&!r.err?(t.TF?t.TF:'<b style="color:var(--red)">0 要徑</b>'):''}</td><td><button data-del="${i}" title="刪除" style="min-height:34px;padding:4px 9px">✕</button></td></tr>`});
+ $('#tbl').innerHTML=h}
+function recalc(rt=true){
+ const tasks=S.tasks;['#start','#cal','#title'].forEach(()=>{});
+ let r={T:0};if(tasks.length)r=cpm(tasks);S._cpm={err:r.err};
+ if(rt)renderTable();
+ if(!tasks.length){$('#adm').innerHTML='<p class="hint" style="padding:12px">還沒有工項。</p>';$('#gantt').innerHTML='';$('#sum').textContent='';save();return}
+ if(r.err){$('#sum').innerHTML=`<span class="warn">${esc(r.err)}</span>`;$('#adm').innerHTML='';$('#gantt').innerHTML='';save();return}
+ const crit=r.order.map(id=>r.byId.get(id)).filter(t=>t.crit);
+ $('#sum').innerHTML=`總工期 <b>${r.T}</b> ${S.cal==='0'?'日曆天':'工作天'}，${fmtD(dayDate(0))} 開工，${r.T?fmtD(dayDate(r.T-1)):''} 完工。要徑：${crit.map(t=>esc(t.name)).join(' → ')}${r.errs.length?'<br><span class="warn">'+r.errs.map(esc).join('<br>')+'</span>':''}`;
+ try{const adm=buildADM(tasks,r.T);$('#adm').innerHTML=drawADM(adm,r.T)}catch(e){console.error(e);$('#adm').innerHTML='<p class="warn">網圖繪製失敗：'+esc(e.message)+'</p>'}
+ $('#gantt').innerHTML=drawGantt(tasks,r.T);
+ const hd=`${esc(S.title||'工程')}　開工 ${fmtD(dayDate(0))}　總工期 ${r.T} 天`;$('#ph1').innerHTML=hd;$('#ph2').innerHTML=hd;
+ save()}
+function strip(t){return{id:t.id,name:t.name,dur:t.dur,preds:t.preds}}
+function doParse(append){const txt=$('#txt').value.trim();if(!txt){$('#msg').textContent='請先口述或輸入工項。';return}
+ if(!append&&S.tasks.length&&!confirm('會用這段文字重新產生工項表，取代目前的表格。確定？'))return;
+ const {tasks,notes}=parseText(txt,append?S.tasks.map(strip):null);S.tasks=tasks.map(strip);
+ $('#msg').innerHTML=notes.length?notes.map(esc).join('<br>')+'<br>請在工項表中確認或修改。':`已整理出 ${tasks.length} 個工項，請檢查工項表。`;
+ if(append)$('#txt').value='';recalc();$('#tblCard').scrollIntoView({behavior:'smooth'})}
+$('#parse').onclick=()=>doParse(false);
+$('#append').onclick=()=>doParse(true);
+$('#ex').onclick=()=>{$('#txt').value=EXAMPLE;S.txt=EXAMPLE;save()};
+$('#clr').onclick=()=>{$('#txt').value='';S.txt='';save()};
+$('#txt').oninput=()=>{S.txt=$('#txt').value;save()};
+$('#tbl').addEventListener('change',e=>{const el=e.target;if(!el.dataset.k)return;const t=S.tasks[+el.dataset.i];
+ if(el.dataset.k==='name')t.name=el.value.trim()||('工項'+t.id);
+ else if(el.dataset.k==='dur')t.dur=Math.max(0,Math.round(+el.value||0));
+ else t.preds=[...new Set(el.value.split(/[^\d]+/).filter(Boolean).map(Number))];
+ recalc()});
+$('#tbl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const t=S.tasks[+b.dataset.del];if(!confirm(`刪除第 ${t.id} 項「${t.name}」？`))return;
+ const pp=t.preds;S.tasks.splice(+b.dataset.del,1);S.tasks.forEach(x=>{if(x.preds.includes(t.id))x.preds=[...new Set(x.preds.filter(p=>p!==t.id).concat(pp))]});recalc()});
+$('#addRow').onclick=()=>{const id=S.tasks.reduce((a,t)=>Math.max(a,t.id),0)+1;const last=S.tasks[S.tasks.length-1];S.tasks.push({id,name:'工項'+id,dur:1,preds:last?[last.id]:[]});recalc()};
+$('#sortRow').onclick=()=>{if(S._cpm.err)return;const list=[...S.tasks].sort((a,b)=>(a.ES-b.ES)||(a.id-b.id));const map=new Map(list.map((t,i)=>[t.id,i+1]));S.tasks=list.map(t=>({id:map.get(t.id),name:t.name,dur:t.dur,preds:t.preds.map(p=>map.get(p)).filter(Boolean)}));recalc()};
+['start','cal','title'].forEach(k=>{$('#'+k).value=S[k]||'';$('#'+k).onchange=()=>{S[k]=$('#'+k).value;recalc(true)}});
+function fit(){const T=Math.max(1,...S.tasks.map(t=>t.EF||0));const w=($('#adm').clientWidth||900)-170;S.zoom=Math.max(3,Math.min(60,Math.floor(w/T)));$('#zoom').value=S.zoom;recalc(false)}
+$('#fit').onclick=fit;
+$('#zoom').value=S.zoom||14;$('#zoom').oninput=()=>{S.zoom=$('#zoom').value;recalc(false)};
+$('#txt').value=S.txt||'';
+function dl(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const fname=ext=>(S.title||'時程')+'_'+new Date().toISOString().slice(0,10)+ext;
+$('#exportCsv').onclick=()=>{if(S._cpm.err)return;const rows=[['編號','工項','工期','前置','最早開始','最早完成','最晚開始','最晚完成','總浮時','要徑','開始日','完成日']];
+ S.tasks.forEach(t=>rows.push([t.id,t.name,t.dur,t.preds.join(' '),t.ES,t.EF,t.LS,t.LF,t.TF,t.crit?'是':'',startDate(t),endDate(t)]));
+ dl(fname('.csv'),'﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n'),'text/csv')};
+$('#saveJson').onclick=()=>dl(fname('.json'),JSON.stringify({app:'sched-v1',title:S.title,start:S.start,cal:S.cal,tasks:S.tasks.map(strip),txt:S.txt},null,1),'application/json');
+$('#loadJson').onclick=()=>$('#fileJson').click();
+$('#fileJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tasks))throw 0;Object.assign(S,{title:d.title||'',start:d.start||S.start,cal:d.cal||'0',tasks:d.tasks,txt:d.txt||''});['start','cal','title'].forEach(k=>$('#'+k).value=S[k]);$('#txt').value=S.txt;recalc()}catch(_){alert('檔案格式不對')}e.target.value=''};
+$('#svgAdm').onclick=()=>{const s=$('#adm svg');if(s)dl(fname('_網圖.svg'),s.outerHTML,'image/svg+xml')};
+$('#svgGantt').onclick=()=>{const s=$('#gantt svg');if(s)dl(fname('_桿狀圖.svg'),s.outerHTML,'image/svg+xml')};
+let zSave=null;function prepPrint(){if(zSave!==null)return;zSave=S.zoom;const T=Math.max(1,...S.tasks.map(t=>t.EF||0));S.zoom=Math.max(+zSave,Math.min(60,Math.floor(1500/T)));recalc(false)}
+function endPrint(){if(zSave===null)return;S.zoom=zSave;zSave=null;recalc(false)}
+addEventListener('beforeprint',prepPrint);addEventListener('afterprint',()=>{endPrint();document.body.className=''});
+const pr=c=>{document.body.className=c;prepPrint();setTimeout(()=>{let ok=0;addEventListener('beforeprint',()=>ok=1,{once:true});window.print();if(navigator.standalone===true)setTimeout(()=>{if(!ok)alert('這個 iOS 版本的主畫面 App 無法列印，請改用 Safari 或電腦開啟本頁列印。')},1500)},80)};
+$('#printAll').onclick=()=>pr('');$('#printAdm').onclick=()=>pr('only-adm');$('#printGantt').onclick=()=>pr('only-gantt');
+
+/* ========= 語音 ========= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false;
+if(!SR){$('#mic').style.display='none';$('#micHint').textContent='這個瀏覽器沒有內建語音辨識。請點文字框，用手機鍵盤上的🎤麥克風聽寫，效果一樣。'}
+else{$('#micHint').textContent='語音辨識需要網路。若按了沒反應，也可以用手機鍵盤上的🎤聽寫。';
+ $('#mic').onclick=()=>{if(on){rec.stop();return}
+  rec=new SR();rec.lang='zh-TW';rec.continuous=true;rec.interimResults=true;const base=$('#txt').value.replace(/\s+$/,'');let fin='';
+  rec.onresult=e=>{let inter='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript.trim().replace(/[。.]?$/,'。')+'\n';else inter+=r[0].transcript}
+   $('#txt').value=(base?base+'\n':'')+fin+inter;S.txt=$('#txt').value;save()};
+  rec.onerror=e=>{$('#micHint').textContent=e.error==='not-allowed'?'麥克風被拒絕：請允許麥克風權限（需用 https 網址開啟），或改用鍵盤聽寫。':e.error==='network'?'語音辨識需要網路，現在連不上。請改用打字或鍵盤聽寫。':'語音辨識錯誤：'+e.error};
+  rec.onend=()=>{on=false;$('#mic').classList.remove('on');$('#mic').textContent='🎤 開始口述'};
+  try{rec.start();on=true;$('#mic').classList.add('on');$('#mic').textContent='⏹ 停止口述'}catch(err){$('#micHint').textContent='無法啟動語音：'+err.message}}}
+if(!S.tasks.length&&!S.txt){$('#txt').value=EXAMPLE;S.txt=EXAMPLE;const r=parseText(EXAMPLE);S.tasks=r.tasks.map(strip)}
+recalc();if(!S.fitted&&S.tasks.length){S.fitted=1;fit()}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
