@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>南121 戰情管制表</title>
+<meta name="claude:search" content="道路工程的戰情管制表。由每日施工日誌自動彙整，用 3D 和平面圖顯示開挖、擋土牆、排水溝、回填、級配、AC 鋪面的完成里程，並顯示預定與實際進度、累計人數、費用和里程碑。可拖曳日期回放。">
+<meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<style>
+:root{--bg:#e9ebec;--card:#fff;--ink:#1b2024;--mut:#5b646b;--line:#d5dadd;--steel:#23262b;--yel:#ffc21a;--act:#1f6fc4;--plan:#7b858c;--red:#c9301c;--grn:#22793f;color-scheme:light}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+header{background:var(--steel);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;border-bottom:4px solid var(--yel)}
+header h1{font-size:24px;margin:0;line-height:1.2}header p{margin:0;color:#c9cdd1;font-size:15px;flex:1 1 320px}header a,header select{color:#1d1d1d;background:var(--yel);border:0;border-radius:8px;padding:9px 14px;text-decoration:none;font-weight:600}header select{background:#fff;font-weight:400;max-width:220px}
+.sim{background:#fff;color:var(--red);font-weight:700;border-radius:6px;padding:2px 10px}
+main{padding:14px 20px 30px;display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr));max-width:1900px;margin:auto}
+section{background:var(--card);border-radius:10px;padding:14px 16px;border:1px solid var(--line)}h2{font-size:17px;margin:0 0 8px;font-weight:700}
+.k{grid-column:span 2}.k b{font-size:30px;line-height:1.15;display:block;font-variant-numeric:tabular-nums;white-space:nowrap}.k small{font-size:16px;font-weight:600}.k span{color:var(--mut);font-size:14px;display:block}.k.main{grid-column:span 4}.k.main b{font-size:46px;color:var(--act)}
+.mainr{display:flex;gap:18px;align-items:end}.mainr div:last-child{padding-bottom:5px;font-size:15px}.mainr em{font-style:normal;font-weight:700;color:var(--red)}.mainr em.ok{color:var(--grn)}
+.pb{position:relative;height:16px;background:#dfe4e7;border-radius:4px;margin-top:8px}.pb i{position:absolute;inset:0 auto 0 0;background:var(--act);border-radius:4px}.pb u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+#vw{grid-column:span 8;padding:0;overflow:hidden;display:flex;flex-direction:column}#it{grid-column:span 4}
+.tb{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;align-items:center}.tb button{min-height:40px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:8px}.tb button[aria-pressed=true]{background:var(--steel);color:#fff;border-color:var(--steel)}.tb select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 8px}.tb .sp{flex:1}
+#st{position:relative;min-height:520px;flex:1;background:#dbe6ea}#st canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.lb{position:absolute;transform:translate(-50%,-100%);background:#fff;border:2px solid var(--act);border-radius:6px;padding:1px 8px;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none}.lb.r{border-color:var(--red)}.lb.g{border-color:var(--grn)}.lb small{font-weight:400}
+#hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#2f383e;background:#ffffffc9;padding:1px 8px;border-radius:5px;pointer-events:none}
+#pl{min-width:76px}#rg{flex:1 1 200px;height:36px;accent-color:var(--act)}#dt{font-weight:700;font-variant-numeric:tabular-nums}
+.ir{display:grid;grid-template-columns:150px 1fr 88px;gap:10px;align-items:center;padding:6px 4px;border:0;border-top:1px solid #edf0f1;background:none;width:100%;text-align:left;font-size:15px}.ir .pb{margin:0;height:14px}.ir b{text-align:right;font-variant-numeric:tabular-nums}.ir b small{display:block;color:var(--mut);font-weight:400;font-size:13px}.ir .n{display:flex;gap:7px;align-items:center}.ir .n i{width:14px;height:14px;border-radius:3px;flex:none}.ir[aria-pressed=true]{background:#fff4cf}
+.w12{grid-column:1/-1}.w4{grid-column:span 4}.w6{grid-column:span 6}
+#sc{width:100%;display:block}svg text,#sc{font-family:inherit}svg{display:block;width:100%}.nt{color:var(--mut);font-size:14px;margin:6px 0 0}.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin-bottom:4px}.lg i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:4px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;color:var(--mut);font-weight:600;font-size:14px}td,th{padding:6px 8px 6px 0;border-top:1px solid #edf0f1;vertical-align:top}td.d{white-space:nowrap;font-variant-numeric:tabular-nums}.tg{display:inline-block;border-radius:5px;padding:0 8px;font-size:14px;white-space:nowrap;border:1px solid}.tg.r{color:var(--red)}.tg.g{color:var(--grn)}.tg.y{color:#7a5600}
+#tip{position:fixed;z-index:9;background:var(--steel);color:#fff;border-radius:7px;padding:6px 11px;font-size:14px;pointer-events:none;display:none;white-space:pre-line;max-width:300px}
+#msg{max-width:560px;margin:60px auto;text-align:center}#msg a{display:inline-block;background:var(--yel);padding:10px 20px;border-radius:8px;color:#1d1d1d;font-weight:600;text-decoration:none}
+details{font-size:14px;color:var(--mut)}
+@media(max-width:1100px){#vw,#it,.w4,.w6{grid-column:1/-1}.k{grid-column:span 4}.k.main{grid-column:1/-1}#st{min-height:420px}}
+@media(max-width:600px){main{padding:10px;gap:10px}header{padding:10px 12px}header h1{font-size:20px}.k{grid-column:span 6;padding:10px 12px}.k b{font-size:23px}.k.main b{font-size:40px}.mainr{display:block}#st{min-height:360px}.ir{grid-template-columns:118px 1fr 74px;gap:8px;font-size:14px}.lb{font-size:12px;padding:0 5px}.lb small{display:none}section{padding:12px}table{font-size:14px}}
+@media print{.tb,header a,header select{display:none}section{break-inside:avoid}}
+</style></head><body>
+<header><h1>南121 戰情管制表</h1><p id="sub"></p><span class="sim" id="sim" hidden>模擬資料</span><select id="pj" aria-label="工地" hidden></select><a id="lk" href="./index.html#m:n121:new" hidden>填今日日誌</a><a id="bk" href="./index.html" hidden>回平台</a></header>
+<main id="app" hidden>
+ <section class="k main"><div class="mainr"><div><span>整體實際進度</span><b id="kA"></b></div><div id="kB"></div></div><div class="pb" id="kP"></div></section>
+ <section class="k"><span>工期</span><b id="kD"></b><span id="kD2"></span></section><section class="k"><span>累計出工</span><b id="kM"></b><span id="kM2"></span></section>
+ <section class="k"><span>累計完成金額</span><b id="kC"></b><span id="kC2"></span></section><section class="k"><span>累計支出</span><b id="kE"></b><span id="kE2"></span></section>
+ <section id="vw"><div class="tb" id="md"><button data-m="all" aria-pressed="true">3D 全線</button><button data-m="near" aria-pressed="false">3D 近看</button><button data-m="map" aria-pressed="false">平面圖</button><select id="sec" aria-label="區段"></select><span class="sp"></span><span class="nt" id="fo" style="margin:0"></span></div>
+  <div id="st"><canvas id="c3" aria-label="3D 進度模型"></canvas><canvas id="c2" aria-label="平面進度圖" hidden></canvas><div id="lbs"></div><div id="hint"></div></div>
+  <div class="tb"><button id="pl">回放</button><input type="range" id="rg" aria-label="日期" min="1"><span id="dt"></span><button id="nw">回到最新</button></div></section>
+ <section id="it"><h2>各工項進度</h2><div class="lg"><span><i style="border-color:var(--act);border-width:8px;vertical-align:1px"></i>實際</span><span><i style="border-color:var(--ink);width:3px;border-width:12px;vertical-align:-1px"></i>預定</span><span>點工項可單獨看</span></div><div id="ir"></div></section>
+ <section class="w12"><h2>里程進度圖（上半左側、下半右側）</h2><canvas id="sc"></canvas><p class="nt">有顏色的是已完成里程，紅框是已過預定完成日但還沒做完的區段。點圖可在 3D 近看該里程。</p></section>
+ <section class="w6"><h2>整體進度曲線</h2><div class="lg"><span><i style="border-color:var(--act)"></i>實際</span><span><i style="border-color:var(--plan);border-top-style:dashed"></i><span id="pn">預定</span></span></div><svg id="g1" height="270"></svg></section>
+ <section class="w6"><h2>累計金額（萬元）</h2><div class="lg"><span><i style="border-color:var(--act)"></i>完成金額</span><span><i style="border-color:#b4560f"></i>支出</span></div><svg id="g2" height="270"></svg></section>
+ <section class="w4"><h2>每月出工人次</h2><svg id="g3" height="250"></svg></section>
+ <section class="w4"><h2 id="ltt"></h2><div id="lt"></div></section>
+ <section class="w4"><h2 id="dgt"></h2><div id="dg"></div></section>
+ <section class="w12"><h2>里程碑</h2><div id="ms" tabindex="0" style="overflow:auto;max-height:420px"></div></section>
+ <section class="w12"><h2>數字怎麼來的</h2><p class="nt" id="src" style="font-size:15px"></p></section>
+</main><div id="msg" hidden></div><div id="tip"></div>
+<script src="three.min.js"></script>
+<script>
+'use strict';
+// ================= 南121：日誌 → 進度計算（平台表單與戰情表共用；D＝解鎖後的工程資料） =================
+const N1={D:null,
+ IT:{cut:['開挖','m³','#b5652b'],wall:['擋土牆','m','#4a78b5'],ditch:['排水溝','m','#1f9d84'],fill1:['路基回填（第一階段）','m³','#c9a15c'],fill2:['路基回填（第二階段）','m³','#a67c45'],gr:['碎石級配','m³','#8a9199'],ac:['AC 鋪面','t','#26282c'],
+  pre:['前置、假設、清除','%','#7d6f9c'],pile:['路堤 PC 樁','%','#7d6f9c'],bridge:['溪尾排水橋','%','#c2412f'],light:['照明管線','%','#7d6f9c'],walk:['人行道、交通、景觀及其他','%','#7d6f9c'],util:['管線單位配合','%','#7d6f9c']},
+ LIN:['cut','wall','ditch','fill1','fill2','gr','ac'],LUMP:['pre','pile','bridge','light','walk','util'],ORD:['pre','pile','cut','wall','ditch','fill1','util','light','fill2','gr','bridge','ac','walk'],
+ N:3213,
+ ps(s){const m=/^\s*(\d+)\s*[kK]\s*\+?\s*(\d+(?:\.\d+)?)\s*$/.exec(s||'');if(m)return +m[1]*1000+ +m[2];const n=parseFloat(s);return String(s??'').trim()!==''&&isFinite(n)&&/^[\d.\s]+$/.test(s)?n:NaN},
+ km(s){s=Math.round(s);return Math.floor(s/1000)+'k+'+String(s%1000).padStart(3,'0')},
+ dt(s){const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5},ds(n){return new Date(n*864e5).toISOString().slice(0,10)},
+ init(D,cfg={}){this.D=D;const N=this.N,g=D.g;this.start=cfg.start||D.start;this.end=cfg.end||D.end;this.d0=this.dt(this.start);this.T=this.dt(this.end)-this.d0+1;this.amt=+cfg.amt||D.amt;
+  const w={...D.w,...(cfg.w||{})},sw=Object.values(w).reduce((a,b)=>a+ +b,0)||1;this.w=Object.fromEntries(Object.entries(w).map(([k,v])=>[k,v/sw*this.amt]));
+  // 每公尺每側數量
+  const q=this.q={};for(const k of this.LIN)q[k]=[new Float64Array(N),new Float64Array(N)];
+  const put=(k,a,b,v)=>{const i0=Math.round(a),i1=Math.min(N,Math.max(i0+1,Math.round(b)));for(let i=i0;i<i1;i++){q[k][0][i]+=v/2/(i1-i0);q[k][1][i]+=v/2/(i1-i0)}};
+  for(const[a,b,c,f,r,ac]of g.bins){put('cut',a,b,c);put('fill1',a,b,f/2);put('fill2',a,b,f/2);put('gr',a,b,r);put('ac',a,b,ac)}
+  const one=(k,s,R)=>{for(const[a,b]of R)for(let i=Math.round(a);i<Math.min(N,Math.round(b));i++)q[k][s][i]=1};
+  one('wall',0,g.WL);one('wall',1,g.WR);one('ditch',0,[[35,1901],[2000,3121],[3166,3197]]);one('ditch',1,[[44,1900],[1910,3121],[3166,3180]]);
+  const C=this.C={};for(const k of this.LIN)C[k]=q[k].map(a=>{const c=new Float64Array(N+1);for(let i=0;i<N;i++)c[i+1]=c[i]+a[i];return c});
+  this.Q=Object.fromEntries(this.LIN.map(k=>[k,C[k][0][N]+C[k][1][N]]));
+  // 里程碑：線性工項 × 區段；其他為網圖作業
+  const sc=this.T/D.plan,U=this.U=[],net=Object.fromEntries(D.net.map(n=>[n[2],n]));
+  const order={A:['A4','A3','A2','A1'],B:['B3','B2','B4','B1']},S=this.S=Object.fromEntries(D.sec.map(s=>[s[0],s]));
+  const qs=(k,s)=>{const[,a,b]=S[s];return C[k][0][b]-C[k][0][a]+C[k][1][b]-C[k][1][a]};this.qs=qs;
+  const add=(k,s,ds,de)=>{const v=qs(k,s);if(v>.01)U.push({id:k+'.'+s,k,s,lin:1,name:this.IT[k][0]+'　'+S[s][3],q:v,w:this.w[k]*v/this.Q[k],ds:ds*sc,de:de*sc})};
+  for(const z of['A','B']){const sp=(k,key,off)=>{const n=net[z+'.'+key],L=order[z],tot=L.reduce((a,s)=>a+qs(k,s),0);let t=n[3]+off;for(const s of L){const d=(n[4]-n[3])*qs(k,s)/tot;add(k,s,t,t+d);t+=d}};
+   sp('cut','wall',-15);sp('wall','wall',0);sp('ditch','ditch',0);sp('gr','gr',0);sp('ac','ac',0);for(const s of order[z])for(const k of['fill1','fill2']){const n=net[s+'.'+k];add(k,s,n[3],n[4])}}
+  for(const k of this.LUMP){const L=D.net.filter(n=>n[2]===k),t=L.reduce((a,n)=>a+n[4]-n[3],0);for(const n of L)U.push({id:'t'+n[0],k,name:n[1],w:this.w[k]*(n[4]-n[3])/t,ds:n[3]*sc,de:n[4]*sc})}
+  this.UM=Object.fromEntries(U.map(u=>[u.id,u]));this.pts=(cfg.pts||[]).length?[[0,0],...cfg.pts.map(([d,p])=>[this.day(d),p/100]),[this.T,1]].sort((a,b)=>a[0]-b[0]):null;this.curve=Array.from({length:this.T+1},(_,d)=>this.pv(d));return this},
+ pf(u,d){return Math.max(0,Math.min(1,(d-u.ds)/(u.de-u.ds)))},
+ // 預定進度：有輸入核定值就用核定值，否則用網圖推算
+ pv(d){const P=this.pts;if(!P)return this.plan(d);if(d<=0)return 0;for(let i=1;i<P.length;i++)if(d<=P[i][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(d-P[i-1][0])/((P[i][0]-P[i-1][0])||1);return 1},
+ plan(d){return this.U.reduce((a,u)=>a+u.w*this.pf(u,d),0)/this.amt},
+ dueD(u){return this.ds(this.d0+Math.ceil(u.de)-1)},
+ day(date){return this.dt(date)-this.d0+1},
+ sides(s){return s==='左側'?[0]:s==='右側'?[1]:[0,1]},
+ rng(r){let a=this.ps(r.a),b=this.ps(r.b);if(isNaN(a)||isNaN(b))return null;if(a>b)[a,b]=[b,a];a=Math.round(a);b=Math.round(b);return a<0||b>this.N||a===b?null:[a,b]},
+ key(t){return this.LIN.find(k=>this.IT[k][0]===t)},uOf(n){return this.U.find(u=>!u.lin&&u.name===n)},
+ empty(){return{cov:Object.fromEntries(this.LIN.map(k=>[k,[new Uint8Array(this.N),new Uint8Array(this.N)]])),lump:{},ms:{},late:{},n:0,men:0,cost:0,exp:0,date:''}},
+ // 把一天的日誌加進狀態，回傳當天各工項新增數量（重複里程只算一次）
+ apply(st,d){const day={};for(const r of d.work||[]){const k=this.key(r.i),g=this.rng(r);if(!k||!g)continue;let v=0;for(const s of this.sides(r.s)){const c=st.cov[k][s],q=this.q[k][s];for(let i=g[0];i<g[1];i++)if(!c[i]){c[i]=1;v+=q[i]}}day[k]=(day[k]||0)+v;st.cost+=v/this.Q[k]*this.w[k]}
+  for(const r of d.lump||[]){const u=this.uOf(r.i),p=Math.max(0,Math.min(100,parseFloat(r.p)||0));if(!u)continue;const o=st.lump[u.id]||0;if(p>o){st.lump[u.id]=p;st.cost+=(p-o)/100*u.w}}
+  for(const m of d.ms||[])if(m.res)st.ms[m.id]={...m,date:d.date};for(const m of d.late||[])if(m.why)st.late[m.id]={...m,date:d.date};
+  const men=(d.man||[]).reduce((a,r)=>a+(parseFloat(r.n)||0),0);st.men+=men;st.exp+=(d.cost||[]).reduce((a,r)=>a+(parseFloat(String(r.m).replace(/,/g,''))||0),0);st.n++;if(d.date>st.date)st.date=d.date;return{day,men}},
+ sort(L){return[...L].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)},
+ state(L,upto){const st=this.empty();for(const d of this.sort(L))if(!upto||d.date<=upto)this.apply(st,d);return st},
+ frac(st,u){if(!u.lin)return(st.lump[u.id]||0)/100;const[,a,b]=this.S[u.s];let v=0;for(const s of[0,1]){const c=st.cov[u.k][s],q=this.q[u.k][s];for(let i=a;i<b;i++)if(c[i])v+=q[i]}return v/u.q},
+ itemF(st,k){const L=this.U.filter(u=>u.k===k),w=L.reduce((a,u)=>a+(u.w||1e-9),0);return L.reduce((a,u)=>a+this.frac(st,u)*(u.w||1e-9),0)/w},
+ itemP(k,d){const L=this.U.filter(u=>u.k===k),w=L.reduce((a,u)=>a+(u.w||1e-9),0);return L.reduce((a,u)=>a+this.pf(u,d)*(u.w||1e-9),0)/w},
+ DONE:.995,
+ // 表單用：這一天剛達成、還沒有查驗登錄的里程碑；以及到期未完成、需說明的里程碑
+ checks(others,d){const st=this.state(others,d.date);const was=new Set(Object.keys(st.ms));const late={...st.late};this.apply(st,{...d,ms:[],late:[]});const ms=[],lt=[];for(const u of this.U){const f=this.frac(st,u);if(f>=this.DONE){if(!was.has(u.id))ms.push(u);continue}const due=this.dueD(u);if(due<=d.date){const l=late[u.id];if(!l||(l.exp&&l.exp<=d.date))lt.push({u,f,due})}}return{ms,late:lt,st}},
+ rowQ(r){const k=this.key(r.i),g=this.rng(r);if(!k||!g)return null;return[this.sides(r.s).reduce((a,s)=>a+this.C[k][s][g[1]]-this.C[k][s][g[0]],0),this.IT[k][1]]},
+ // 里程取整會少一點，重算幾次讓整體進度落在 target
+ simTo(today,target){let t=target,L;for(let i=0;i<4;i++){L=this.sim(today,t);const g=target-this.state(L).cost/this.amt;if(Math.abs(g)<.0008)break;t+=g}return L},
+ // ---------------- 模擬：以核定網圖的施工順序，走到 today 時整體進度＝target ----------------
+ sim(today,target=.6){const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(121121),n=Math.min(this.T,this.day(today));let lo=0,hi=this.T;for(let i=0;i<40;i++){const m=(lo+hi)/2;this.plan(m)<target?lo=m:hi=m}const P=lo;
+  const wx=[],wt=[];for(let d=1;d<=n;d++){const x=new Date((this.d0+d-1)*864e5),mo=x.getUTCMonth()+1,dw=x.getUTCDay(),dd=this.ds(this.d0+d-1);const r=rnd(),wet=mo>=5&&mo<=9;let w=r<(wet?.13:.03)?'大雨':r<(wet?.3:.1)?'雨':r<.4?'陰':'晴';const cny=(dd>='2026-02-14'&&dd<='2026-02-22')||dd.endsWith('-01-01');wx.push([w,cny?'假日停工':dw===0?'週日休息':'']);wt.push(cny||dw===0?0:w==='大雨'?.15:w==='雨'?.6:1)}
+  const tot=wt.reduce((a,b)=>a+b,0);let p=0;const out=[],st=this.empty();const CREW={cut:['土方班',7],wall:['鋼筋模板班',26],ditch:['水溝班',13],fill1:['路基班',8],fill2:['路基班',8],gr:['鋪築班',7],ac:['瀝青班',14],pre:['假設工程班',12],pile:['打樁班',9],bridge:['橋梁班',18],light:['水電班',6],walk:['雜項班',9],util:['管線單位',8]};
+  const EQ={cut:'挖土機',wall:'混凝土泵車',ditch:'吊車',fill1:'振動壓路機',fill2:'振動壓路機',gr:'平路機',ac:'瀝青鋪築機',pile:'打樁機',bridge:'起重機'};const pos={};
+  for(let d=1;d<=n;d++){const date=this.ds(this.d0+d-1),[w,off]=wx[d-1];if(!wt[d-1])continue;p=d===n?P:p+wt[d-1]/tot*P;
+   const o={date,wam:w,wpm:rnd()<.8?w:'陰',by:'工程師（模擬）',work:[],lump:[],man:[],eq:[],cost:[],ms:[],late:[],insp:'',safe:'',note:'',pics:[],sg:{}},ks=new Set();
+   for(const u of this.U){const f=this.pf(u,p);if(u.lin){const[,a,b]=this.S[u.s],e=f>=1?b:Math.floor(a+(b-a)*f),c=pos[u.id]??a;if(e-c>=(f>=1?1:4)){o.work.push({i:this.IT[u.k][0],s:'兩側',a:this.km(c),b:this.km(e),n:''});pos[u.id]=e;ks.add(u.k)}else if(f>0&&f<1)ks.add(u.k)}
+    else{const v=Math.floor(f*100);if(v>(pos[u.id]||0)){o.lump.push({i:u.name,p:String(v)});pos[u.id]=v;ks.add(u.k)}}}
+   for(const k of ks){const[c,m]=CREW[k];o.man.push({t:c,n:String(Math.max(2,Math.round(m*(.75+rnd()*.5)*(w==='大雨'?.4:1))))});if(EQ[k])o.eq.push({e:EQ[k],n:String(1+Math.floor(rnd()*2))})}
+   o.man.push({t:'工地管理及交維',n:String(8+Math.floor(rnd()*4))});
+   const c0=st.cost,ck=this.checks([],o);// 里程碑
+   const s2=this.empty();Object.assign(s2,st);this.apply(st,o);const ev=(st.cost-c0)*(.86+rnd()*.12),mp=o.man.reduce((a,r)=>a+ +r.n,0)*2800;if(ev>mp*1.2)o.cost=[{k:'人工',m:String(Math.round(mp))},{k:'分包及材料',m:String(Math.round((ev-mp)*.85))},{k:'機具',m:String(Math.round((ev-mp)*.15))}];else o.cost=[{k:'人工',m:String(Math.round(Math.max(ev,0)*.6))},{k:'機具',m:String(Math.round(Math.max(ev,0)*.4))}];
+   st.exp+=o.cost.reduce((a,r)=>a+ +r.m,0);
+   for(const u of this.U){if(st.ms[u.id])continue;const f=this.frac(st,u);if(f>=this.DONE){const m={id:u.id,res:'合格',ins:'監造（模擬）',note:'模擬資料'};o.ms.push(m);st.ms[u.id]={...m,date}}else if(this.dueD(u)<=date){const l=st.late[u.id];if(!l||l.exp<=date){const m={id:u.id,why:['雨天影響出工','前置作業延後','管線單位進場時間調整'][Math.floor(rnd()*3)],exp:this.ds(this.dt(date)+75)};o.late.push(m);st.late[u.id]=m}}}
+   if(o.ms.length)o.insp=o.ms.map(m=>this.UM[m.id].name).join('、')+' 查驗';out.push(o)}
+  return out}
+};
+
+const DEMO=/*@DEMO@*/null,DEMO_DAY='2027-01-02';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=(v,d=0)=>(+v).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d}),pc=(v,d=1)=>nf(v*100,d)+'%',mo=v=>Math.abs(v)>=1e8?[nf(v/1e8,2),'億元']:[nf(v/1e4),'萬元'];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// ---------------- 資料來源：平台的施工日誌（同一台裝置的 IndexedDB），或內附的模擬資料 ----------------
+let db=null,LOGS=[],CF={},PJ=null,SNAP=[],st=null,D1=1,CUR=1,sel=null,mode='all',sig='';
+const all=s=>new Promise((r,j)=>{const q=db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+async function load(){if(DEMO){LOGS=N1.init(DEMO).simTo(DEMO_DAY,.6).map(d=>({...d,ap:'核准'}));CF={sim:1,name:'模擬'};D1=N1.day(DEMO_DAY);return'ok'}
+ db=db||await new Promise(r=>{let fresh=0;const q=indexedDB.open('site-platform');q.onupgradeneeded=()=>{fresh=1;q.transaction.abort()};q.onsuccess=()=>r(fresh?null:q.result);q.onerror=()=>r(null)});if(!db)return'login';
+ const kv=Object.fromEntries((await all('kv')).map(x=>[x.id,x.v]));if(!kv.sess)return'login';if(!kv.n121)return'code';const S=kv.state||{projects:[]},P=S.projects.filter(p=>p.n121);if(!P.length)return'proj';
+ PJ=PJ&&P.find(p=>p.id===PJ.id)||P.find(p=>p.id===S.cur)||P[0];CF={...PJ.n121,sim:PJ.sim,name:PJ.name};N1.init(kv.n121,CF);LOGS=(await all('rec')).filter(r=>r.mod==='n121'&&r.proj===PJ.id&&r.data.ap!=='退回').map(r=>r.data);
+ $('#pj').hidden=P.length<2;$('#pj').innerHTML=P.map(p=>`<option value="${esc(p.id)}" ${p===PJ?'selected':''}>${esc(p.name)}</option>`).join('');D1=Math.min(N1.T,Math.max(1,N1.day(today())));return'ok'}
+function snaps(){const by={};for(const d of LOGS)(by[d.date]=by[d.date]||[]).push(d);const s=N1.empty();SNAP=[{c:0,e:0,m:0,n:0,t:0}];for(let d=1;d<=D1;d++){let t=0;for(const x of by[N1.ds(N1.d0+d-1)]||[])t+=N1.apply(s,x).men;SNAP.push({c:s.cost,e:s.exp,m:s.men,n:s.n,t})}}
+// ---------------- 3D ----------------
+const T=window.THREE;let R3,SC,CAM,ROOT,TX={},PARTS=[],yaw=0,pit=0,zm=1,foc=1600,K=8,VE=10,need=false;let BRG;const C3=$('#c3');
+const li=(A,s)=>{let i=0;if(s<=A[0][0])return A[0];while(i<A.length-2&&A[i+1][0]<s)i++;const a=A[i],b=A[i+1],t=Math.min(1,(s-a[0])/((b[0]-a[0])||1));return a.map((v,k)=>v+(b[k]-v)*t)};
+const GG=()=>N1.D.g,zc=s=>li(GG().PR,s)[1],zg=s=>s>3120&&s<3180?li(GG().RV,s)[1]:s>=3180&&s<3207?7.1:li(GG().PR,s)[2];
+const ed=(s,y)=>{const q=li(GG().SL,s);return zc(s)+(y<0?q[1]:q[2])/100*Math.min(6.75,Math.abs(y))},WHt=(s,k)=>{for(const w of k<0?GG().WL:GG().WR)if(s>=w[0]&&s<=w[1])return w[2];return 0},dt=(s,k)=>li(k<0?GG().DL:GG().DR,s);
+const pos=(s,y,z)=>{const p=li(GG().M,s);return[p[1]+Math.cos(p[3])*y*K,(z-7)*VE,p[2]+Math.sin(p[3])*y*K]};
+function tex(id){if(TX[id])return TX[id];const t=new T.DataTexture(new Uint8Array(N1.N*2*4),N1.N,2,T.RGBAFormat);t.magFilter=t.minFilter=T.NearestFilter;return TX[id]=t}
+function mat(c,t,inv,op){const m=new T.MeshLambertMaterial({color:c,side:T.DoubleSide,transparent:!!op,opacity:op||1,depthWrite:!op});m.onBeforeCompile=h=>{h.uniforms.cv={value:t};h.vertexShader='attribute vec2 st;varying vec2 vS;\n'+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvS=st;');h.fragmentShader='varying vec2 vS;uniform sampler2D cv;\n'+h.fragmentShader.replace('void main() {',`void main() {\nfloat on=texture2D(cv,vec2(vS.x/${N1.N}.0,vS.y<0.?.25:.75)).r;if(${inv?'on>.5':'on<.5'})discard;`)};m.customProgramCacheKey=()=>'n'+(inv?1:0);return m}
+function sweep(k,tid,f,a,b,o={}){const P=[],S=[],I=[],ds=o.ds||10,ss=[a];for(let s=Math.ceil((a+.01)/ds)*ds;s<b-.01;s+=ds)ss.push(s);ss.push(b);const n=f((a+b)/2).length,cl=!o.open;
+ for(const s of ss)for(const q of f(s)){P.push(...pos(Math.max(0,Math.min(3212,s)),q[0],q[1]));S.push(Math.min(3212.5,Math.max(.5,s)),q[0])}
+ for(let i=0;i<ss.length-1;i++)for(let j=0;j<(cl?n:n-1);j++){const p=i*n+j,q=i*n+(j+1)%n;I.push(p,q,p+n,q,q+n,p+n)}
+ if(cl)for(const i of[0,ss.length-1])T.ShapeUtils.triangulateShape(f(ss[i]).map(q=>new T.Vector2(q[0],q[1])),[]).forEach(t=>I.push(...t.map(v=>v+i*n)));
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('st',new T.Float32BufferAttribute(S,2));g.setIndex(I);g=g.toNonIndexed();g.computeVertexNormals();
+ const m=new T.Mesh(g,mat(o.c||N1.IT[k][2],tex(tid),o.inv,o.op));m.frustumCulled=false;m.userData={k,base:o.ground};if(o.op)m.renderOrder=5;ROOT.add(m);PARTS.push(m)}
+function build(){if(ROOT){SC.remove(ROOT);ROOT.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}ROOT=new T.Group();SC.add(ROOT);PARTS=[];const near=mode==='near';BRG=GG().BR;K=near?1:16;VE=near?1.6:10;const E=3212,W=near?60:22;
+ const tr=s=>{const g=zg(s),sd=k=>{const H=WHt(s,k),z=Math.min(g-.05,dt(s,k)[1]-.3),top=ed(s,k*6.75)+.05;if(H){const zb=Math.min(g-.06,top-H-.1),yo=Math.min(W-1,9.6+(g-z));return[[yo,g],[9.6,z],[7.6,z],[7.5,Math.min(z,zb)],[4.4,zb],[Math.max(.6,4.4-(g-zb)*.5),g]]}return[[Math.min(W-1,9.6+g-z),g],[9.6,z],[8,z],[7,z],[6.9,z],[6.9-(g-z)*.5,g]]};return[...sd(-1).map(q=>[-q[0],q[1]]),...sd(1).reverse()]};
+ sweep('cut','cut',s=>[[-W,zg(s)],[0,zg(s)],[W,zg(s)]],0,E,{open:1,inv:1,c:'#b9c492',ds:5,ground:1});sweep('cut','cut',tr,0,E,{open:1,c:'#a8743f',ds:5,ground:1});sweep('cut','cut',s=>[[-W,zg(s)],[tr(s)[0][0],zg(s)]],0,E,{open:1,c:'#b9c492',ds:5,ground:1});sweep('cut','cut',s=>[tr(s).at(-1),[W,zg(s)]],0,E,{open:1,c:'#b9c492',ds:5,ground:1});
+ const g=GG();for(const k of[-1,1]){const M=p=>k<0?p.map(q=>[-q[0],q[1]]).reverse():p;
+  for(const[a,b,H]of k<0?g.WL:g.WR){const t=s=>ed(s,k*6.75)+.05,bt=H<3?.8:.9;sweep('wall','wall',s=>{const z=t(s),u=z-H;return M([[7.5,u],[5,u],[5,u+bt],[6.6,u+bt],[6.75,z],[9,z],[9,z-.3],[7.5,z-.45]])},a,b);
+   for(const[id,x,y]of[['fill1',0,.5],['fill2',.5,1]])sweep(id,id,s=>{const u=t(s)-H+bt,G=Math.max(u+.1,t(s)-.55),h0=u+(G-u)*x,h1=u+(G-u)*y;return M([[6.6,h0],[3.6,h0],[3.6,h1],[6.65,h1]])},a,b)}
+  for(const[a,b]of GG().DX[k<0?0:1])sweep('ditch','ditch',s=>{const d=dt(s,k),z=d[1]-.2,t=Math.max(z+.5,d[1]+d[2]);return M([[7.52,z],[9.2,z],[9.2,t],[8.95,t],[8.95,z+.2],[7.77,z+.2],[7.77,t],[7.52,t]])},a,b)}
+ const top=(s,d,w)=>[[-w,ed(s,-6.75)-d],[0,zc(s)-d],[w,ed(s,6.75)-d]],slab=(s,a,b,w=6.75)=>[...top(s,b,w),...top(s,a,w).reverse()],q=near?1:.35;// 全線檢視鋪面加厚才看得到
+ for(const[a,b]of[[20,3122.6],[3165.2,E]]){for(const[id,x,y]of[['fill1',0,.5],['fill2',.5,1]])sweep(id,id,s=>{const G=Math.min(zg(s),zc(s)-.6),h=y=>top(s,.55,6.65).map(p=>[p[0],G+(p[1]-G)*y]);return[...h(x),...h(y).reverse()]},Math.max(a,40),b,{ds:5});
+  sweep('gr','gr',s=>slab(s,.15,.55),a,b,{ds:5});sweep('ac','ac',s=>slab(s,0,.15),a,b,{ds:5});sweep('ac','ac',s=>slab(s,-.02,.03),a,b,{ds:10,inv:1,op:near?.1:.16,c:'#ffffff'});
+  sweep('ac','ac',s=>[[-.12,zc(s)+.04],[.12,zc(s)+.04]],a,b,{open:1,c:'#ffd54f'})}
+ const[b1,b2]=BRG;for(const s of[b1-1.2,b2-.4]){for(let i=0;i<5;i++){const y=-7.6+i*3.8;sweep('bridge','t51',()=>[[y-.75,near?-8:0],[y+.75,near?-8:0],[y+.75,4.3],[y-.75,4.3]],s,s+1.6)}sweep('bridge','t52',()=>[[-9,4.3],[9,4.3],[9,zc(s)-2.1],[-9,zc(s)-2.1]],s,s+1.6)}
+ for(let i=0;i<9;i++){const y=-8+i*2;sweep('bridge','t53',s=>{const z=zc(s)-.42;return[[y-.35,z-1.75],[y+.35,z-1.75],[y+.1,z-1.3],[y+.4,z],[y-.4,z],[y-.1,z-1.3]]},b1,b2,{ds:5,c:'#d9694f'})}
+ sweep('bridge','t54',s=>slab(s,.08,.35,9),b1,b2,{ds:5});sweep('ac','ac',s=>slab(s,0,.1,9),b1,b2,{ds:5});
+ const wv=[],wm=new T.MeshLambertMaterial({color:'#5d9fc4',side:T.DoubleSide});for(const[s,y]of[[3132,-W],[3156,-W],[3156,W],[3132,W]])wv.push(...pos(s,y,3.6));const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(wv,3));wg.setIndex([0,1,2,0,2,3]);wg.computeVertexNormals();ROOT.add(new T.Mesh(wg,wm));iso()}
+function iso(){for(const m of PARTS)m.visible=!sel||m.userData.base||m.userData.k===sel;ask3()}
+function texUp(){for(const k of N1.LIN){const d=tex(k).image.data;for(const s of[0,1]){const c=st.cov[k][s];for(let i=0;i<N1.N;i++)d[(s*N1.N+i)*4]=c[i]?255:0}TX[k].needsUpdate=true}
+ for(const t of['t51','t52','t53','t54']){const d=tex(t).image.data,p=(st.lump[t]||0)/100;d.fill(0);const a=BRG[0]-2,e=BRG[1]+2-a;if(p>0)for(let i=Math.floor(a);i<=a+e*p+.5;i++)for(const s of[0,1])d[(s*N1.N+i)*4]=255;TX[t].needsUpdate=true}}
+function init3(){R3=new T.WebGLRenderer({canvas:C3,antialias:true,preserveDrawingBuffer:true});R3.setPixelRatio(Math.min(devicePixelRatio,2));R3.setClearColor('#dbe6ea');SC=new T.Scene();SC.add(new T.HemisphereLight('#ffffff','#a89f88',.62));const s=new T.DirectionalLight('#fff6e6',.45);s.position.set(-500,900,300);SC.add(s);CAM=new T.PerspectiveCamera(40,1,2,20000)}
+function ask3(){if(!need){need=true;requestAnimationFrame(()=>{need=false;draw3()})}}
+function secState(s){const L=N1.U.filter(u=>u.s===s[0]),w=L.reduce((a,u)=>a+u.w,0),f=L.reduce((a,u)=>a+u.w*N1.frac(st,u),0)/w,p=L.reduce((a,u)=>a+u.w*N1.pf(u,CUR),0)/w;return{f,p,late:L.some(u=>N1.frac(st,u)<N1.DONE&&u.de<=CUR)}}
+function draw3(){if(!R3||mode==='map')return;const W=C3.clientWidth,H=C3.clientHeight;if(!W)return;R3.setSize(W,H,false);CAM.aspect=W/H;
+ if(mode==='all'){const a=Math.PI/2+.12+yaw,e=Math.max(.15,Math.min(1.5,.82+pit)),D=Math.max(2450,5150/CAM.aspect)*zm,c=pos(foc,0,7),m=pos(1600,0,7),q=Math.max(0,1-zm);const t=m.map((v,i)=>v+(c[i]-v)*Math.min(1,q*2));CAM.position.set(t[0]-Math.sin(a)*Math.cos(e)*D,Math.sin(e)*D,t[2]+Math.cos(a)*Math.cos(e)*D);CAM.lookAt(t[0]+20,0,t[2])}
+ else{const p=li(GG().M,foc),c=pos(foc,0,zg(foc)+1),a=p[3]+.75+yaw,e=Math.max(.08,Math.min(1.5,.5+pit)),D=95*zm;CAM.position.set(c[0]+Math.sin(a)*Math.cos(e)*D,c[1]+Math.sin(e)*D,c[2]-Math.cos(a)*Math.cos(e)*D);CAM.lookAt(...c)}
+ CAM.updateProjectionMatrix();CAM.updateMatrixWorld();R3.render(SC,CAM);const v=new T.Vector3(),L=[];
+ const put=(s,y,z,h,c)=>{v.set(...pos(s,y,z)).project(CAM);if(v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1)L.push([(v.x+1)/2*W,(1-v.y)/2*H,h,c])};
+ if(mode==='all')for(const s of N1.D.sec){const q=secState(s);put((s[1]+s[2])/2,0,15,`${s[0]} ${pc(q.f,0)}<small>　${s[3]}</small>`,q.f>=N1.DONE?'g':q.late?'r':'')}else for(let s=Math.ceil((foc-120)/20)*20;s<=foc+120;s+=20)if(s>=0&&s<=3212)put(s,13,zg(s)+.5,N1.km(s),'');
+ L.sort((a,b)=>a[1]-b[1]);const pl=[];$('#lbs').innerHTML=L.map(([x,y,h,c])=>{const w=mode==='all'&&W>600?190:78;while(pl.some(o=>Math.abs(o[0]-x)<w&&Math.abs(o[1]-y)<27))y+=27;pl.push([x,y]);x=Math.max(w/2+2,Math.min(W-w/2-2,x));return`<div class="lb ${c}" style="left:${x}px;top:${Math.max(28,y)}px">${h}</div>`}).join('')}
+// ---------------- 平面圖：依中心線，寬度放大 ----------------
+const STG=[['cut','開挖'],['wall','擋土牆'],['fill1','回填一'],['fill2','回填二'],['gr','級配'],['ac','AC']];
+function drawMap(){const c=$('#c2'),W=c.clientWidth,H=c.clientHeight,r=Math.min(2,devicePixelRatio);if(!W)return;c.width=W*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);$('#lbs').innerHTML='';const M=GG().M,a=M[0],b=M[M.length-1],an=-Math.atan2(b[2]-a[2],b[1]-a[1]),co=Math.cos(an),si=Math.sin(an),rt=p=>[p[1]*co-p[2]*si,p[1]*si+p[2]*co],P=M.map(rt);
+ const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),sc=Math.min((W-70)/(x1-x0),(H-190)/(y1-y0)),ox=(W-(x1-x0)*sc)/2-x0*sc,oy=(H-(y1-y0)*sc)/2-y0*sc+14;
+ const at=(s,y)=>{const m=li(M,s),p=rt(m),n=m[3]+an;return[p[0]*sc+ox+Math.cos(n)*y,p[1]*sc+oy+Math.sin(n)*y]},w=Math.max(9,Math.min(17,W/80));
+ const line=(y,lw,col,f)=>{x.lineWidth=lw;x.lineCap='butt';x.lineJoin='round';x.strokeStyle=col;let on=false;x.beginPath();for(let s=0;s<=3212;s+=4){const o=!f||f(s);if(o){const p=at(s,y);on?x.lineTo(...p):x.moveTo(...p)}on=o}x.stroke()};
+ x.fillStyle='#dbe6ea';x.fillRect(0,0,W,H);line(0,w*4.6,'#c9d3ae');const ok=k=>!sel||sel===k;
+ for(const s of[0,1]){const k=s?1:-1;line(k*w*.5,w,'#fff');for(const id of['cut','fill1','fill2','gr','ac'])if(ok(id))line(k*w*.5,w,N1.IT[id][2],i=>st.cov[id][s][i]);if(ok('wall')){line(k*w*1.2,w*.34,'#fff',i=>N1.q.wall[s][i]);line(k*w*1.2,w*.34,N1.IT.wall[2],i=>st.cov.wall[s][i])}if(ok('ditch')){line(k*w*1.68,w*.34,'#fff',i=>N1.q.ditch[s][i]);line(k*w*1.68,w*.34,N1.IT.ditch[2],i=>st.cov.ditch[s][i])}}
+ x.font='600 14px "Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';const sm=W<600;for(let s=0;s<=3200;s+=sm?800:400){const p=at(s,w*3.4);x.fillStyle='#2f383e';x.fillText(N1.km(s),Math.max(34,Math.min(W-34,p[0])),p[1])}
+ let lp=null;if(!sm)for(const s of N1.D.sec){const q=secState(s),p=at((s[1]+s[2])/2,-w*4),t=`${s[0]} ${pc(q.f,0)}`;if(lp&&Math.abs(p[0]-lp[0])<80&&Math.abs(p[1]-lp[1])<30)p[1]=lp[1]-32;lp=p;x.fillStyle='#fff';x.strokeStyle=q.late?'#c9301c':'#1f6fc4';x.lineWidth=2;x.beginPath();x.roundRect(p[0]-38,p[1]-13,76,26,6);x.fill();x.stroke();x.fillStyle='#1b2024';x.fillText(t,p[0],p[1]+1)}
+ x.textAlign='left';x.font='14px "Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif';let lx=12,ly=18;for(const[k,n]of[...STG.slice(0,2),['ditch','排水溝'],...STG.slice(2)]){if(lx+90>W){lx=12;ly+=22}x.fillStyle=N1.IT[k][2];x.fillRect(lx,ly-7,14,14);x.fillStyle='#1b2024';x.fillText(n,lx+19,ly+1);lx+=36+x.measureText(n).width}}
+// ---------------- 里程進度圖 ----------------
+let SG=null;function strip(){const c=$('#sc'),W=c.parentElement.clientWidth-32,sm=W<600,rh=sm?26:30,lw=sm?78:190,H=N1.LIN.length*(rh+6)+26,r=Math.min(2,devicePixelRatio);c.style.height=H+'px';c.width=W*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);const sx=(W-lw-6)/N1.N;SG={lw,sx,rh};x.textBaseline='middle';const F='"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif';
+ N1.LIN.forEach((k,j)=>{const y=j*(rh+6)+2;x.fillStyle='#1b2024';x.font=`${sm?13:15}px ${F}`;x.textAlign='left';x.fillText(sm?N1.IT[k][0].replace('路基','').replace('（第一階段）','一').replace('（第二階段）','二').replace('碎石','').replace(' 鋪面',''):N1.IT[k][0],0,y+rh/2);
+  for(const s of[0,1]){const h=rh/2-1,yy=y+s*(h+2);for(const[v,col]of[[N1.q[k][s],'#e1e6e8'],[st.cov[k][s],N1.IT[k][2]]]){x.fillStyle=col;let a=-1;for(let i=0;i<=N1.N;i++){const o=i<N1.N&&v[i]&&N1.q[k][s][i];if(o&&a<0)a=i;if(!o&&a>=0){x.fillRect(lw+a*sx,yy,Math.max(1,(i-a)*sx),h);a=-1}}}}
+  for(const u of N1.U.filter(u=>u.k===k))if(u.de<=CUR&&N1.frac(st,u)<N1.DONE){const[,a,b]=N1.S[u.s];x.strokeStyle='#c9301c';x.lineWidth=2;x.strokeRect(lw+a*sx+1,y-1,(b-a)*sx-2,rh+2)}});
+ x.font=`13px ${F}`;x.fillStyle='#5b646b';const y=H-9;for(let s=0;s<=3200;s+=sm?800:400){x.textAlign=s===0?'left':s>3100?'right':'center';x.fillText(N1.km(s),lw+s*sx,y)}}
+// ---------------- 圖表 ----------------
+const tip=(e,t)=>{const b=$('#tip');if(!t){b.style.display='none';return}b.textContent=t;b.style.display='block';const w=b.offsetWidth;b.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';b.style.top=Math.max(6,e.clientY-b.offsetHeight-12)+'px'};
+function lines(el,ser,max,f,tt){const W=el.clientWidth,H=el.clientHeight,l=58,r=14,t=14,b=28,X=d=>l+d/N1.T*(W-l-r),Y=v=>t+(1-v/max)*(H-t-b);let h='';for(let i=0;i<=4;i++){const v=max*i/4;h+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e7e9"/><text x="${l-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="#5b646b">${f(v)}</text>`}
+ const st0=new Date(N1.d0*864e5);for(let m=0;m<40;m+=W<500?6:3){const q=new Date(Date.UTC(st0.getUTCFullYear(),st0.getUTCMonth()+1+m,1)),d=q/864e5-N1.d0+1;if(d>N1.T-15)break;h+=`<text x="${X(d)}" y="${H-7}" text-anchor="middle" font-size="13" fill="#5b646b">${q.getUTCFullYear()-1911}/${q.getUTCMonth()+1}</text>`}
+ h+=`<line x1="${X(CUR)}" x2="${X(CUR)}" y1="${t}" y2="${H-b}" stroke="#1b2024"/>`;for(const s of ser){const p=s.v.map((v,d)=>v==null?'':`${X(d).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean);h+=`<polyline points="${p.join(' ')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" ${s.d?'stroke-dasharray="6 5"':''}/>`}
+ el.innerHTML=h+`<line class="x" y1="${t}" y2="${H-b}" stroke="#5b646b" stroke-dasharray="2 3" visibility="hidden"/>`;el.onpointermove=e=>{const bx=el.getBoundingClientRect(),d=Math.round((e.clientX-bx.left-l)/(W-l-r)*N1.T);if(d<0||d>N1.T)return tip();const q=el.querySelector('.x');q.setAttribute('x1',X(d));q.setAttribute('x2',X(d));q.setAttribute('visibility','visible');tip(e,N1.ds(N1.d0+Math.max(1,d)-1)+'\n'+tt(d))};el.onpointerleave=()=>{tip();const q=el.querySelector('.x');q&&q.setAttribute('visibility','hidden')}}
+function months(){const el=$('#g3'),W=el.clientWidth,H=el.clientHeight,A=[];for(let d=1;d<=CUR;d++){const m=N1.ds(N1.d0+d-1).slice(0,7),o=A.at(-1);if(o&&o[0]===m)o[1]+=SNAP[d].t;else A.push([m,SNAP[d].t])}const mx=Math.max(100,...A.map(a=>a[1])),st=Math.ceil(mx/400)*100,M=st*4,l=50,b=28,t=10,w=(W-l)/A.length,Y=v=>t+(1-v/M)*(H-t-b);let h='';for(let i=0;i<=4;i++)h+=`<line x1="${l}" x2="${W}" y1="${Y(i*st)}" y2="${Y(i*st)}" stroke="#e3e7e9"/><text x="${l-8}" y="${Y(i*st)+5}" text-anchor="end" font-size="13" fill="#5b646b">${nf(i*st)}</text>`;
+ A.forEach(([m,v],i)=>{const[y,q]=m.split('-');h+=`<rect x="${l+i*w+1}" y="${Y(v)}" width="${Math.max(1,w-2)}" height="${Math.max(0,H-b-Y(v))}" rx="2" fill="#1f6fc4" data-t="${y-1911} 年 ${+q} 月：${nf(v)} 人次"/>`;if(i%Math.ceil(A.length/6)===0)h+=`<text x="${l+i*w+w/2}" y="${H-7}" text-anchor="middle" font-size="13" fill="#5b646b">${y-1911}/${+q}</text>`});el.innerHTML=h;el.onpointermove=e=>tip(e,e.target.dataset&&e.target.dataset.t);el.onpointerleave=()=>tip()}
+// ---------------- 畫面 ----------------
+function show(d,light){CUR=Math.max(1,Math.min(D1,d));const date=N1.ds(N1.d0+CUR-1),s=SNAP[CUR],A=s.c/N1.amt,P=N1.curve[CUR];st=N1.state(LOGS,date);const gap=A-P;let eq=0;while(eq<N1.T&&N1.curve[eq]<A)eq++;const lag=CUR-eq;
+ $('#sub').textContent=`${N1.D.name}　${N1.D.con}`;$('#sim').hidden=!CF.sim;$('#rg').max=D1;$('#rg').value=CUR;$('#dt').textContent=`${date}（第 ${CUR} 天）`;
+ $('#kA').textContent=pc(A);$('#kB').innerHTML=`預定 ${pc(P)}${N1.pts?'':'（推算值）'}<br><em class="${gap>=-.005?'ok':''}">${gap>=0?'超前':'落後'} ${nf(Math.abs(gap)*100,1)} 個百分點${lag>0&&gap<0?`，約 ${lag} 天`:''}</em>`;$('#kP').innerHTML=`<i style="width:${A*100}%"></i><u style="left:${P*100}%"></u>`;
+ const k=(i,v,u)=>$(i).innerHTML=`${v}<small> ${u}</small>`;k('#kD',`${CUR}／${N1.T}`,'天');$('#kD2').textContent=`剩 ${N1.T-CUR} 天，${N1.end} 完工`;k('#kM',nf(s.m),'人次');$('#kM2').textContent=s.t?`當日 ${nf(s.t)} 人`:'當日沒有出工紀錄';k('#kC',...mo(s.c));$('#kC2').textContent=`契約 ${mo(N1.amt).join(' ')}`;k('#kE',...mo(s.e));$('#kE2').textContent=s.c?`是完成金額的 ${pc(s.e/s.c,0)}`:'';
+ $('#ir').innerHTML=N1.ORD.map(k=>{const a=N1.itemF(st,k),p=N1.itemP(k,CUR),q=N1.Q[k],u=N1.IT[k][1];let v='';if(q){let t=0;for(const x of N1.U)if(x.k===k)t+=N1.frac(st,x)*x.q;v=`${nf(t)}／${nf(q)} ${u}`}return`<button class="ir" data-k="${k}" aria-pressed="${sel===k}" title="${v}"><span class="n"><i style="background:${N1.IT[k][2]}"></i>${N1.IT[k][0]}</span><span class="pb"><i style="width:${a*100}%"></i><u style="left:calc(${p*100}% - 2px)"></u></span><b>${pc(a,0)}<small>${v?v.split('／')[0]+' '+u:'預定 '+pc(p,0)}</small></b></button>`}).join('');
+ texUp();mode==='map'?drawMap():ask3();strip();if(light)return;
+ $('#pn').textContent=N1.pts?'預定（核定值）':'預定（由施工計畫網圖推算）';lines($('#g1'),[{v:N1.curve,c:'#7b858c',d:1},{v:SNAP.slice(0,CUR+1).map(x=>x.c/N1.amt),c:'#1f6fc4',w:3}],1,v=>pc(v,0),d=>`預定 ${pc(N1.curve[d])}`+(d<=CUR?`\n實際 ${pc(SNAP[d].c/N1.amt)}`:''));
+ const mx=Math.ceil(Math.max(s.c,s.e,1e6)/4e7)*4e7;lines($('#g2'),[{v:SNAP.slice(0,CUR+1).map(x=>x.c),c:'#1f6fc4',w:3},{v:SNAP.slice(0,CUR+1).map(x=>x.e),c:'#b4560f'}],mx,v=>nf(v/1e4),d=>d<=CUR?`完成 ${nf(SNAP[d].c/1e4)} 萬元\n支出 ${nf(SNAP[d].e/1e4)} 萬元`:'尚無資料');months();
+ const due=N1.U.filter(u=>N1.frac(st,u)<N1.DONE),late=due.filter(u=>u.de<=CUR).sort((a,b)=>a.de-b.de);$('#ltt').textContent=`到期未完成 ${late.length} 項`;$('#lt').innerHTML=late.length?`<table><tr><th>里程碑</th><th>逾期</th></tr>${late.slice(0,7).map(u=>`<tr><td>${esc(u.name)}<br><span class="nt">目前 ${pc(N1.frac(st,u),0)}${st.late[u.id]?'，'+esc(st.late[u.id].why):'，尚未說明'}</span></td><td class="d">${Math.floor(CUR-u.de)+1} 天</td></tr>`).join('')}</table>${late.length>7?`<p class="nt">另有 ${late.length-7} 項，見下方里程碑。</p>`:''}`:'<p>沒有逾期的里程碑。</p>';
+ const L=LOGS.filter(x=>x.date<=date).sort((a,b)=>a.date<b.date?1:-1)[0];$('#dgt').textContent=L&&L.date===date?'當日施工日誌':'最近一筆施工日誌';$('#dg').innerHTML=(L&&L.date===date?'':`<p><span class="tg y">${date} 還沒有日誌</span></p>`)+(L?`<table>${[['日期',`${L.date}　${L.wam||''}　${L.ap==='核准'?'主管已核准':'待主管審核'}`],['施工',[...(L.work||[]).map(w=>`${w.i} ${w.s} ${w.a}～${w.b}`),...(L.lump||[]).map(w=>`${w.i} 累計 ${w.p}%`)].join('\n')||'無'],['出工',(L.man||[]).map(m=>`${m.t} ${m.n}`).join('、')||'無'],['里程碑',(L.ms||[]).map(m=>`${(N1.UM[m.id]||{}).name}：${m.res}`).join('\n')||'無'],['事項',L.note||'無']].map(([a,b])=>`<tr><th style="white-space:nowrap;padding-right:14px">${a}</th><td style="white-space:pre-line">${esc(b)}</td></tr>`).join('')}</table>`:'<p>還沒有任何日誌。</p>');
+ const up=due.filter(u=>u.de>CUR).sort((a,b)=>a.de-b.de).slice(0,6),dn=Object.values(st.ms).filter(m=>N1.UM[m.id]).sort((a,b)=>a.date<b.date?1:-1).slice(0,6);$('#ms').innerHTML=`<table><tr><th>狀態</th><th>里程碑</th><th>預定完成</th><th>實際或目前</th></tr>${[...late.map(u=>['r','逾期',u]),...up.map(u=>['y','即將到期',u]),...dn.map(m=>['g',m.res==='合格'?'完成':'完成，'+m.res,N1.UM[m.id],m.date])].map(([c,t,u,x])=>`<tr><td><span class="tg ${c}">${esc(t)}</span></td><td>${esc(u.name)}</td><td class="d">${N1.dueD(u)}</td><td class="d">${x||pc(N1.frac(st,u),0)}</td></tr>`).join('')}</table>`;
+ $('#src').innerHTML=`開工日、完工日和契約金額取自臺南市政府工務局公告（114/4/23 開工，116/8/2 預定完工，6.96 億元）。數量依細部設計圖每 20 公尺計算。${N1.pts?'預定進度使用您輸入的核定值。':'預定進度是把核定施工計畫的 840 天網圖換算成契約工期推得，<b>不是核定的預定進度表</b>，超前或落後只能參考。'}各工項金額${CF.w?'使用設定頁的數字':'是依數量概估的配比，不是標單單價'}。${CF.sim?'<b>日誌內容、人數、天氣、支出和落後原因都是模擬的</b>，整體進度以市府 115/12/29 新聞稿的「約六成」校準。':'進度、人數和支出來自施工日誌，待審核的日誌也會計入，被退回的不計。'}`}
+function setMode(m){mode=m;yaw=pit=0;zm=1;$$('#md button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('#c3').hidden=m==='map';$('#c2').hidden=m!=='map';$('#hint').textContent=m==='all'?'寬度放大 16 倍、高度放大 10 倍。拖曳旋轉，滾輪或雙指縮放。':m==='near'?'實際比例，高度放大 1.6 倍。拖曳旋轉，滾輪縮放。':'寬度為示意。最上層顏色是目前做到的階段。';$('#fo').textContent=m==='near'?'目前 '+N1.km(foc):'';if(m==='map')drawMap();else{build();texUp();ask3()}}
+function play(on){clearInterval(play.h);play.h=0;if(on){if(CUR>=D1)CUR=1;play.h=setInterval(()=>{if(CUR>=D1)return play(false);show(CUR+6,1)},110)}else if(st)show(CUR);$('#pl').textContent=on?'暫停':'回放'}
+function bind(){$('#md').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};$('#sec').innerHTML='<option value="">跳到區段…</option>'+N1.D.sec.map(s=>`<option value="${(s[1]+s[2])/2}">${s[0]}　${s[3]}</option>`).join('');$('#sec').onchange=e=>{if(e.target.value){foc=+e.target.value;setMode('near')}};
+ $('#ir').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=sel===b.dataset.k?null:b.dataset.k;$$('#ir button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===sel));mode==='map'?drawMap():iso()};
+ $('#rg').oninput=e=>{if(play.h)play(false);show(+e.target.value,1)};$('#rg').onchange=()=>show(CUR);$('#pl').onclick=()=>play(!play.h);$('#nw').onclick=()=>{play(false);show(D1)};
+ const sc=$('#sc'),at=e=>{const b=sc.getBoundingClientRect();return[Math.round((e.clientX-b.left-SG.lw)/SG.sx),Math.floor((e.clientY-b.top)/(SG.rh+6)),(e.clientY-b.top)%(SG.rh+6)>SG.rh/2+2?1:0]};sc.onclick=e=>{const[s]=at(e);if(s>=0&&s<N1.N){foc=s;setMode('near');$('#vw').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+ sc.onpointermove=e=>{const[s,j,d]=at(e),k=N1.LIN[j];if(s<0||s>=N1.N||!k)return tip();const u=N1.U.find(u=>u.k===k&&s>=N1.S[u.s][1]&&s<N1.S[u.s][2]);tip(e,`${N1.km(s)} ${d?'右側':'左側'}　${N1.IT[k][0]}\n${!N1.q[k][d][s]?'此處無此工項':st.cov[k][d][s]?'已完成':'未完成'}${u?`\n本區段 ${pc(N1.frac(st,u),0)}，預定 ${N1.dueD(u)} 完成`:''}`)};sc.onpointerleave=()=>tip();
+ const pt=new Map();let pd=0;C3.onpointerdown=e=>{C3.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);pd=0};C3.onpointerup=C3.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};C3.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;if(pt.size===1){yaw+=(e.clientX-o[0])*.005;pit+=(e.clientY-o[1])*.004;pit=Math.max(-.7,Math.min(.9,pit))}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zm=Math.max(.15,Math.min(2.5,zm*pd/d));pd=d}ask3()};
+ C3.onwheel=e=>{if(!e.ctrlKey&&!C3.matches(':focus,:active')&&!C3._on)return;e.preventDefault();zm=Math.max(.15,Math.min(2.5,zm*Math.exp(e.deltaY*.001)));ask3()};C3.addEventListener('pointerdown',()=>C3._on=1);C3.addEventListener('pointerleave',()=>C3._on=0);
+ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>show(CUR),150)});$('#pj').onchange=e=>{PJ={id:e.target.value};refresh(1)}}
+async function refresh(force){if(DEMO)return;const old=D1,w=await load();if(w!=='ok')return location.reload();const s=JSON.stringify([PJ.id,CF,D1,LOGS.length])+LOGS.reduce((a,d)=>a+JSON.stringify(d).length*7+(d.work||[]).reduce((q,x)=>q+(N1.ps(x.b)||0)*3+(N1.ps(x.a)||0),0)+(d.lump||[]).reduce((q,x)=>q+ +x.p,0)+(d.man||[]).reduce((q,x)=>q+ +x.n,0),0);if(!force&&s===sig)return;sig=s;const at=CUR===old||force;snaps();if(!play.h)show(at?D1:CUR)}
+(async()=>{let w;try{w=await load()}catch(e){console.error(e);w='login'}
+ if(w!=='ok'){const M={login:['請先登入平台','戰情表會讀取這台裝置上的施工日誌。','index.html'],code:['請先輸入啟用碼','在平台首頁輸入一次啟用碼，就能使用南121資料。','index.html#home'],proj:['還沒有南121工地','請先建立正式工地，或載入模擬資料。','index.html#n121']}[w];$('#msg').hidden=false;$('#msg').innerHTML=`<h2>${M[0]}</h2><p>${M[1]}</p><a href="./${M[2]}">前往</a>`;return}
+ if(!DEMO){$('#lk').hidden=$('#bk').hidden=false}$('#app').hidden=false;snaps();st=N1.empty();CUR=D1;let ok3=true;try{init3()}catch(e){ok3=false;console.warn(e)}bind();if(!ok3){$$('#md [data-m=all],#md [data-m=near]').forEach(b=>b.disabled=true)}setMode(ok3?'all':'map');show(D1);
+ if(!DEMO){try{new BroadcastChannel('n121').onmessage=()=>setTimeout(()=>refresh(),200)}catch(e){}setInterval(()=>{if(!document.hidden)refresh()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})}window.__W={show,setMode,get D1(){return D1},set(f,y=0,p=0,z=1){foc=f;yaw=y;pit=p;zm=z;ask3()}}})();
+</script></body></html>
